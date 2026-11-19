@@ -1,13 +1,13 @@
 import express, { Request, Response } from "express";
 import { env } from "./config/env";
 import { prisma } from "./config/prisma";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
+import authRoutes from "./modules/auth/auth.routes";
 
 const app = express();
 
-// Request body (JSON) ko padhne ke liye
 app.use(express.json());
 
-// Health check route: server zinda hai ya nahi
 app.get("/api/health", (_req: Request, res: Response) => {
   res.status(200).json({
     success: true,
@@ -20,7 +20,6 @@ app.get("/api/health", (_req: Request, res: Response) => {
   });
 });
 
-// Database health check: PostgreSQL se connection hai ya nahi
 app.get("/api/health/db", async (_req: Request, res: Response) => {
   try {
     const rows = await prisma.$queryRaw<{ db: string }[]>`SELECT current_database() AS db`;
@@ -37,5 +36,11 @@ app.get("/api/health/db", async (_req: Request, res: Response) => {
     });
   }
 });
+
+app.use("/api/auth", authRoutes);
+
+// Hamesha sabse neeche
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
