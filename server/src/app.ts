@@ -1,4 +1,5 @@
 import express, { Request, Response } from "express";
+import { env } from "./config/env";
 
 const app = express();
 
@@ -11,6 +12,7 @@ app.get("/api/health", (_req: Request, res: Response) => {
     success: true,
     message: "PaySync API is running",
     data: {
+      environment: env.NODE_ENV,
       uptimeSeconds: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
     },
