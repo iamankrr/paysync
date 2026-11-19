@@ -1,3 +1,4 @@
+import cors from "cors";
 import express, { Request, Response } from "express";
 import { env } from "./config/env";
 import { prisma } from "./config/prisma";
@@ -6,6 +7,7 @@ import authRoutes from "./modules/auth/auth.routes";
 
 const app = express();
 
+app.use(cors({ origin: env.CLIENT_URL }));
 app.use(express.json());
 
 app.get("/api/health", (_req: Request, res: Response) => {
@@ -39,7 +41,6 @@ app.get("/api/health/db", async (_req: Request, res: Response) => {
 
 app.use("/api/auth", authRoutes);
 
-// Hamesha sabse neeche
 app.use(notFoundHandler);
 app.use(errorHandler);
 
