@@ -1,7 +1,6 @@
 import dotenv from "dotenv";
 import { z } from "zod";
 
-// .env file ko padhke process.env mein daalta hai
 dotenv.config({ quiet: true });
 
 const envSchema = z.object({
@@ -9,6 +8,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   CLIENT_URL: z.string().url(),
   DATABASE_URL: z.string().min(1),
+  JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
+  JWT_EXPIRES_IN: z.string().default("1d"),
 });
 
 const parsed = envSchema.safeParse(process.env);
