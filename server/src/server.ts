@@ -1,7 +1,7 @@
-const APP_NAME: string = "PaySync";
+import app from "./app";
 
-function startMessage(name: string, version: string): string {
-  return `🚀 ${name} server initialized (Node ${version})`;
-}
+const PORT = 4000;
 
-console.log(startMessage(APP_NAME, process.version));
+app.listen(PORT, () => {
+  console.log(`🚀 PaySync server running on http://localhost:${PORT}`);
+});
