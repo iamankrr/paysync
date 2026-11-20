@@ -31,6 +31,7 @@ export async function registerUser(input: RegisterInput) {
         email: input.email,
         phone: input.phone,
         passwordHash,
+        wallet: { create: {} },
       },
       select: publicUserSelect,
     });

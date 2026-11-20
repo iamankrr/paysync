@@ -18,6 +18,28 @@ enum AccountStatus {
   SUSPENDED
 }
 
+enum WalletType {
+  USER
+  SYSTEM
+}
+
+enum TransactionType {
+  TOPUP
+  TRANSFER
+  REFUND
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum EntryType {
+  DEBIT
+  CREDIT
+}
+
 model User {
   id           String        @id @default(uuid())
   name         String
@@ -29,5 +51,66 @@ model User {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
+  wallet                Wallet?
+  initiatedTransactions Transaction[]
+
   @@map("users")
+}
+
+model Wallet {
+  id        String     @id @default(uuid())
+  userId    String?    @unique
+  type      WalletType @default(USER)
+  balance   Decimal    @default(0) @db.Decimal(14, 2)
+  currency  String     @default("INR")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  user                 User?         @relation(fields: [userId], references: [id])
+  ledgerEntries        LedgerEntry[]
+  sentTransactions     Transaction[] @relation("TransactionSender")
+  receivedTransactions Transaction[] @relation("TransactionReceiver")
+
+  @@map("wallets")
+}
+
+model Transaction {
+  id               String            @id @default(uuid())
+  type             TransactionType
+  status           TransactionStatus @default(PENDING)
+  amount           Decimal           @db.Decimal(14, 2)
+  senderWalletId   String
+  receiverWalletId String
+  initiatedById    String
+  note             String?
+  idempotencyKey   String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  senderWallet   Wallet        @relation("TransactionSender", fields: [senderWalletId], references: [id])
+  receiverWallet Wallet        @relation("TransactionReceiver", fields: [receiverWalletId], references: [id])
+  initiatedBy    User          @relation(fields: [initiatedById], references: [id])
+  ledgerEntries  LedgerEntry[]
+
+  @@unique([initiatedById, idempotencyKey])
+  @@index([senderWalletId, createdAt])
+  @@index([receiverWalletId, createdAt])
+  @@map("transactions")
+}
+
+model LedgerEntry {
+  id            String    @id @default(uuid())
+  transactionId String
+  walletId      String
+  type          EntryType
+  amount        Decimal   @db.Decimal(14, 2)
+  balanceAfter  Decimal   @db.Decimal(14, 2)
+  createdAt     DateTime  @default(now())
+
+  transaction Transaction @relation(fields: [transactionId], references: [id])
+  wallet      Wallet      @relation(fields: [walletId], references: [id])
+
+  @@index([walletId, createdAt])
+  @@index([transactionId])
+  @@map("ledger_entries")
 }
