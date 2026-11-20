@@ -1,28 +1,59 @@
 import {
   ArrowDownToLine,
-  CreditCard,
-  HandCoins,
+  ArrowLeftRight,
   PiggyBank,
+  Plus,
   Send,
   TrendingDown,
   TrendingUp,
   Wallet,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getErrorMessage } from "../../api/client";
+import { getTransactionsRequest, getWalletRequest } from "../../api/wallet";
+import { ErrorBanner } from "../../components/ui/ErrorBanner";
+import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { StatCard } from "../../components/ui/StatCard";
+import { TransactionRow } from "../../components/ui/TransactionRow";
 import { useAuth } from "../../hooks/useAuth";
+import type { TransactionItem } from "../../types/wallet";
 import { formatCurrency } from "../../utils/format";
 
 const quickActions = [
   { label: "Send Money", path: "/send", icon: Send },
-  { label: "Request Money", path: "/requests", icon: HandCoins },
+  { label: "Add Money", path: "/wallet", icon: Plus },
   { label: "Receive Money", path: "/receive", icon: ArrowDownToLine },
-  { label: "Add Expense", path: "/expenses", icon: CreditCard },
+  { label: "Transactions", path: "/transactions", icon: ArrowLeftRight },
 ];
 
 export default function Dashboard() {
   const { user } = useAuth();
   const firstName = user?.name.split(" ")[0] ?? "";
+
+  const [balance, setBalance] = useState<string | null>(null);
+  const [recent, setRecent] = useState<TransactionItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([getWalletRequest(), getTransactionsRequest({ page: 1, limit: 5 })])
+      .then(([wallet, txns]) => {
+        if (cancelled) return;
+        setBalance(wallet.balance);
+        setRecent(txns.items);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(getErrorMessage(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -33,11 +64,13 @@ export default function Dashboard() {
         </p>
       </div>
 
+      <ErrorBanner message={error} />
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Wallet Balance"
-          value={formatCurrency(0)}
-          note="Live balance arrives in Phase 4 (Wallet)"
+          value={loading ? "—" : formatCurrency(balance ?? 0)}
+          note="Simulated money, available to send"
           icon={Wallet}
           accent="emerald"
         />
@@ -81,25 +114,27 @@ export default function Dashboard() {
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">Your account</h2>
-        <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <dt className="text-slate-500 dark:text-slate-400">Name</dt>
-            <dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{user?.name}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-500 dark:text-slate-400">Email</dt>
-            <dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{user?.email}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-500 dark:text-slate-400">Mobile</dt>
-            <dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{user?.phone ?? "Not added"}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-500 dark:text-slate-400">Role</dt>
-            <dd className="mt-0.5 font-medium text-slate-900 dark:text-white">{user?.role}</dd>
-          </div>
-        </dl>
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">Recent transactions</h2>
+          <Link to="/transactions" className="text-sm font-medium text-emerald-600 hover:underline dark:text-emerald-400">
+            View all
+          </Link>
+        </div>
+        <div className="mt-3">
+          {loading ? (
+            <ListSkeleton rows={3} />
+          ) : recent.length === 0 ? (
+            <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+              No transactions yet. Add money to get started.
+            </p>
+          ) : (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {recent.map((t) => (
+                <TransactionRow key={t.id} txn={t} />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
