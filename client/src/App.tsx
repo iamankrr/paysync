@@ -4,6 +4,8 @@ import { userNavItems } from "./components/layout/navItems";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
 import ComingSoon from "./pages/common/ComingSoon";
+import Analytics from "./pages/user/Analytics";
+import BudgetManager from "./pages/user/BudgetManager";
 import Dashboard from "./pages/user/Dashboard";
 import Expenses from "./pages/user/Expenses";
 import GroupDetail from "./pages/user/GroupDetail";
@@ -24,6 +26,8 @@ const implemented = new Set([
   "/expenses",
   "/split",
   "/groups",
+  "/analytics",
+  "/budget",
 ]);
 
 function App() {
@@ -45,6 +49,8 @@ function App() {
           <Route path="/split" element={<Navigate to="/groups" replace />} />
           <Route path="/groups" element={<Groups />} />
           <Route path="/groups/:id" element={<GroupDetail />} />
+          <Route path="/analytics" element={<Analytics />} />
+          <Route path="/budget" element={<BudgetManager />} />
           {userNavItems
             .filter((item) => !implemented.has(item.path))
             .map((item) => (
