@@ -5,6 +5,7 @@ import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
 import ComingSoon from "./pages/common/ComingSoon";
 import Dashboard from "./pages/user/Dashboard";
+import Expenses from "./pages/user/Expenses";
 import ReceiveMoney from "./pages/user/ReceiveMoney";
 import SendMoney from "./pages/user/SendMoney";
 import Transactions from "./pages/user/Transactions";
@@ -12,7 +13,7 @@ import Wallet from "./pages/user/Wallet";
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
 
 // Jin pages ka asli kaam ho chuka hai, unko ComingSoon se alag rakhte hain
-const implemented = new Set(["/dashboard", "/wallet", "/send", "/receive", "/transactions"]);
+const implemented = new Set(["/dashboard", "/wallet", "/send", "/receive", "/transactions", "/expenses"]);
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
           <Route path="/send" element={<SendMoney />} />
           <Route path="/receive" element={<ReceiveMoney />} />
           <Route path="/transactions" element={<Transactions />} />
+          <Route path="/expenses" element={<Expenses />} />
           {userNavItems
             .filter((item) => !implemented.has(item.path))
             .map((item) => (

@@ -1,6 +1,6 @@
 import {
-  ArrowDownToLine,
   ArrowLeftRight,
+  CreditCard,
   PiggyBank,
   Plus,
   Send,
@@ -11,19 +11,21 @@ import {
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getErrorMessage } from "../../api/client";
+import { getSummaryRequest } from "../../api/expenses";
 import { getTransactionsRequest, getWalletRequest } from "../../api/wallet";
 import { ErrorBanner } from "../../components/ui/ErrorBanner";
 import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { StatCard } from "../../components/ui/StatCard";
 import { TransactionRow } from "../../components/ui/TransactionRow";
 import { useAuth } from "../../hooks/useAuth";
+import type { MonthlySummary } from "../../types/expense";
 import type { TransactionItem } from "../../types/wallet";
-import { formatCurrency } from "../../utils/format";
+import { formatCurrency, formatMonth } from "../../utils/format";
 
 const quickActions = [
   { label: "Send Money", path: "/send", icon: Send },
   { label: "Add Money", path: "/wallet", icon: Plus },
-  { label: "Receive Money", path: "/receive", icon: ArrowDownToLine },
+  { label: "Add Expense", path: "/expenses", icon: CreditCard },
   { label: "Transactions", path: "/transactions", icon: ArrowLeftRight },
 ];
 
@@ -32,17 +34,19 @@ export default function Dashboard() {
   const firstName = user?.name.split(" ")[0] ?? "";
 
   const [balance, setBalance] = useState<string | null>(null);
+  const [summary, setSummary] = useState<MonthlySummary | null>(null);
   const [recent, setRecent] = useState<TransactionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getWalletRequest(), getTransactionsRequest({ page: 1, limit: 5 })])
-      .then(([wallet, txns]) => {
+    Promise.all([getWalletRequest(), getTransactionsRequest({ page: 1, limit: 5 }), getSummaryRequest()])
+      .then(([wallet, txns, sum]) => {
         if (cancelled) return;
         setBalance(wallet.balance);
         setRecent(txns.items);
+        setSummary(sum);
       })
       .catch((err) => {
         if (!cancelled) setError(getErrorMessage(err));
@@ -54,6 +58,8 @@ export default function Dashboard() {
       cancelled = true;
     };
   }, []);
+
+  const monthNote = summary ? formatMonth(summary.month) : "This month";
 
   return (
     <div className="space-y-6">
@@ -76,22 +82,22 @@ export default function Dashboard() {
         />
         <StatCard
           title="Monthly Income"
-          value={formatCurrency(0)}
-          note="Live data arrives in Phase 5 (Expenses)"
+          value={loading ? "—" : formatCurrency(summary?.income ?? 0)}
+          note={monthNote}
           icon={TrendingUp}
           accent="sky"
         />
         <StatCard
           title="Monthly Expenses"
-          value={formatCurrency(0)}
-          note="Live data arrives in Phase 5 (Expenses)"
+          value={loading ? "—" : formatCurrency(summary?.expense ?? 0)}
+          note={monthNote}
           icon={TrendingDown}
           accent="rose"
         />
         <StatCard
           title="Budget Left"
           value={formatCurrency(0)}
-          note="Live data arrives in Phase 7 (Budget)"
+          note="Budgets arrive in Phase 7"
           icon={PiggyBank}
           accent="amber"
         />
