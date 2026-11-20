@@ -4,7 +4,7 @@
   "description": "",
   "main": "dist/server.js",
   "scripts": {
-    "test": "tsx --test src/modules/groups/splits.test.ts",
+    "test": "tsx --test src/modules/groups/splits.test.ts src/modules/analytics/insights.test.ts src/modules/budgets/budget.rules.test.ts",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js"

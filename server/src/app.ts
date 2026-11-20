@@ -7,6 +7,8 @@ import authRoutes from "./modules/auth/auth.routes";
 import expenseRoutes from "./modules/expenses/expense.routes";
 import walletRoutes from "./modules/wallet/wallet.routes";
 import groupRoutes from "./modules/groups/group.routes";
+import budgetRoutes from "./modules/budgets/budget.routes";
+import analyticsRoutes from "./modules/analytics/analytics.routes";
 
 const app = express();
 
@@ -46,6 +48,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/wallet", walletRoutes);
 app.use("/api/expenses", expenseRoutes);
 app.use("/api/groups", groupRoutes);
+app.use("/api/budgets", budgetRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
