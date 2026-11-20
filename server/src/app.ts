@@ -4,6 +4,7 @@ import { env } from "./config/env";
 import { prisma } from "./config/prisma";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import authRoutes from "./modules/auth/auth.routes";
+import walletRoutes from "./modules/wallet/wallet.routes";
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.get("/api/health/db", async (_req: Request, res: Response) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/wallet", walletRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
