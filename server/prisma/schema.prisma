@@ -53,6 +53,7 @@ model User {
 
   wallet                Wallet?
   initiatedTransactions Transaction[]
+  expenses               Expense[]
 
   @@map("users")
 }
@@ -113,4 +114,56 @@ model LedgerEntry {
   @@index([walletId, createdAt])
   @@index([transactionId])
   @@map("ledger_entries")
+}
+
+enum FlowType {
+  INCOME
+  EXPENSE
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  CARD
+  NET_BANKING
+  WALLET
+}
+
+enum ExpenseCategory {
+  FOOD
+  GROCERIES
+  TRANSPORT
+  SHOPPING
+  BILLS
+  RENT
+  ENTERTAINMENT
+  HEALTH
+  EDUCATION
+  TRAVEL
+  SUBSCRIPTIONS
+  OTHER_EXPENSE
+  SALARY
+  FREELANCE
+  GIFT
+  INVESTMENT
+  OTHER_INCOME
+}
+
+model Expense {
+  id            String          @id @default(uuid())
+  userId        String
+  type          FlowType
+  category      ExpenseCategory
+  amount        Decimal         @db.Decimal(14, 2)
+  description   String?
+  paymentMethod PaymentMethod   @default(UPI)
+  date          DateTime        @default(now())
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, date])
+  @@index([userId, category])
+  @@map("expenses")
 }
