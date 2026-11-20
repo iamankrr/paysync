@@ -40,6 +40,45 @@ enum EntryType {
   CREDIT
 }
 
+enum FlowType {
+  INCOME
+  EXPENSE
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  CARD
+  NET_BANKING
+  WALLET
+}
+
+enum ExpenseCategory {
+  FOOD
+  GROCERIES
+  TRANSPORT
+  SHOPPING
+  BILLS
+  RENT
+  ENTERTAINMENT
+  HEALTH
+  EDUCATION
+  TRAVEL
+  SUBSCRIPTIONS
+  OTHER_EXPENSE
+  SALARY
+  FREELANCE
+  GIFT
+  INVESTMENT
+  OTHER_INCOME
+}
+
+enum SplitType {
+  EQUAL
+  EXACT
+  PERCENT
+}
+
 model User {
   id           String        @id @default(uuid())
   name         String
@@ -53,7 +92,14 @@ model User {
 
   wallet                Wallet?
   initiatedTransactions Transaction[]
-  expenses               Expense[]
+  expenses              Expense[]
+  createdGroups         ExpenseGroup[] @relation("GroupCreator")
+  groupMemberships      GroupMember[]
+  createdGroupExpenses  GroupExpense[] @relation("GroupExpenseCreator")
+  groupExpensePayments  ExpensePayer[]
+  groupExpenseSplits    ExpenseSplit[]
+  settlementsPaid       Settlement[]   @relation("SettlementFrom")
+  settlementsReceived   Settlement[]   @relation("SettlementTo")
 
   @@map("users")
 }
@@ -116,39 +162,6 @@ model LedgerEntry {
   @@map("ledger_entries")
 }
 
-enum FlowType {
-  INCOME
-  EXPENSE
-}
-
-enum PaymentMethod {
-  CASH
-  UPI
-  CARD
-  NET_BANKING
-  WALLET
-}
-
-enum ExpenseCategory {
-  FOOD
-  GROCERIES
-  TRANSPORT
-  SHOPPING
-  BILLS
-  RENT
-  ENTERTAINMENT
-  HEALTH
-  EDUCATION
-  TRAVEL
-  SUBSCRIPTIONS
-  OTHER_EXPENSE
-  SALARY
-  FREELANCE
-  GIFT
-  INVESTMENT
-  OTHER_INCOME
-}
-
 model Expense {
   id            String          @id @default(uuid())
   userId        String
@@ -166,4 +179,98 @@ model Expense {
   @@index([userId, date])
   @@index([userId, category])
   @@map("expenses")
+}
+
+model ExpenseGroup {
+  id          String   @id @default(uuid())
+  name        String
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy   User           @relation("GroupCreator", fields: [createdById], references: [id])
+  members     GroupMember[]
+  expenses    GroupExpense[]
+  settlements Settlement[]
+
+  @@index([createdById])
+  @@map("expense_groups")
+}
+
+model GroupMember {
+  id       String   @id @default(uuid())
+  groupId  String
+  userId   String
+  joinedAt DateTime @default(now())
+
+  group ExpenseGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User         @relation(fields: [userId], references: [id])
+
+  @@unique([groupId, userId])
+  @@index([userId])
+  @@map("group_members")
+}
+
+model GroupExpense {
+  id          String    @id @default(uuid())
+  groupId     String
+  createdById String
+  description String
+  totalAmount Decimal   @db.Decimal(14, 2)
+  splitType   SplitType
+  date        DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+
+  group     ExpenseGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdBy User           @relation("GroupExpenseCreator", fields: [createdById], references: [id])
+  payers    ExpensePayer[]
+  splits    ExpenseSplit[]
+
+  @@index([groupId, date])
+  @@map("group_expenses")
+}
+
+model ExpensePayer {
+  id        String  @id @default(uuid())
+  expenseId String
+  userId    String
+  amount    Decimal @db.Decimal(14, 2)
+
+  expense GroupExpense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id])
+
+  @@unique([expenseId, userId])
+  @@index([userId])
+  @@map("expense_payers")
+}
+
+model ExpenseSplit {
+  id        String  @id @default(uuid())
+  expenseId String
+  userId    String
+  amount    Decimal @db.Decimal(14, 2)
+
+  expense GroupExpense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id])
+
+  @@unique([expenseId, userId])
+  @@index([userId])
+  @@map("expense_splits")
+}
+
+model Settlement {
+  id         String   @id @default(uuid())
+  groupId    String
+  fromUserId String
+  toUserId   String
+  amount     Decimal  @db.Decimal(14, 2)
+  note       String?
+  createdAt  DateTime @default(now())
+
+  group ExpenseGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  from  User         @relation("SettlementFrom", fields: [fromUserId], references: [id])
+  to    User         @relation("SettlementTo", fields: [toUserId], references: [id])
+
+  @@index([groupId, createdAt])
+  @@map("settlements")
 }

@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import authRoutes from "./modules/auth/auth.routes";
 import expenseRoutes from "./modules/expenses/expense.routes";
 import walletRoutes from "./modules/wallet/wallet.routes";
+import groupRoutes from "./modules/groups/group.routes";
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.get("/api/health/db", async (_req: Request, res: Response) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/wallet", walletRoutes);
 app.use("/api/expenses", expenseRoutes);
+app.use("/api/groups", groupRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
