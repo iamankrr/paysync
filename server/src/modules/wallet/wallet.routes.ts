@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { authenticate } from "../../middleware/auth";
 import { validate } from "../../middleware/validate";
+import { lookupRecipient, send } from "./transfer.controller";
+import { sendSchema } from "./transfer.schema";
 import { getWallet, topup } from "./wallet.controller";
 import { topupSchema } from "./wallet.schema";
 
@@ -10,5 +12,7 @@ router.use(authenticate);
 
 router.get("/", getWallet);
 router.post("/topup", validate(topupSchema), topup);
+router.post("/send", validate(sendSchema), send);
+router.get("/recipient", lookupRecipient);
 
 export default router;
