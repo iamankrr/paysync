@@ -14,6 +14,7 @@ import ReceiveMoney from "./pages/user/ReceiveMoney";
 import SendMoney from "./pages/user/SendMoney";
 import Transactions from "./pages/user/Transactions";
 import Wallet from "./pages/user/Wallet";
+import AiAssistant from "./pages/user/AiAssistant";
 import Subscriptions from "./pages/user/Subscriptions";
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
 
@@ -30,6 +31,7 @@ const implemented = new Set([
   "/analytics",
   "/budget",
   "/subscriptions",
+  "/ai-assistant",
 ]);
 
 function App() {
@@ -54,6 +56,7 @@ function App() {
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/budget" element={<BudgetManager />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
+          <Route path="/ai-assistant" element={<AiAssistant />} />
           {userNavItems
             .filter((item) => !implemented.has(item.path))
             .map((item) => (
