@@ -14,6 +14,7 @@ import ReceiveMoney from "./pages/user/ReceiveMoney";
 import SendMoney from "./pages/user/SendMoney";
 import Transactions from "./pages/user/Transactions";
 import Wallet from "./pages/user/Wallet";
+import Subscriptions from "./pages/user/Subscriptions";
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
 
 // Jin pages ka asli kaam ho chuka hai, unko ComingSoon se alag rakhte hain
@@ -28,6 +29,7 @@ const implemented = new Set([
   "/groups",
   "/analytics",
   "/budget",
+  "/subscriptions",
 ]);
 
 function App() {
@@ -51,6 +53,7 @@ function App() {
           <Route path="/groups/:id" element={<GroupDetail />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/budget" element={<BudgetManager />} />
+          <Route path="/subscriptions" element={<Subscriptions />} />
           {userNavItems
             .filter((item) => !implemented.has(item.path))
             .map((item) => (
