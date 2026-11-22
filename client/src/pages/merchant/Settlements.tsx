@@ -1,4 +1,4 @@
-import { CreditCard, Loader2, TrendingUp, AlertCircle, CheckCircle, Clock, XCircle } from "lucide-react";
+import { CreditCard, Loader2, TrendingUp, CheckCircle, Clock, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { listSettlements } from "../../api/merchant";
 import type { Settlement, PaginatedResponse } from "../../api/merchant";

@@ -23,6 +23,10 @@ import MerchantDashboard from "./pages/merchant/MerchantDashboard";
 import QrCodes from "./pages/merchant/QrCodes";
 import PaymentLinks from "./pages/merchant/PaymentLinks";
 import Settlements from "./pages/merchant/Settlements";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import UserManagement from "./pages/admin/UserManagement";
+import MerchantManagement from "./pages/admin/MerchantManagement";
+import TransactionMonitor from "./pages/admin/TransactionMonitor";
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
 
 // Jin pages ka asli kaam ho chuka hai, unko ComingSoon se alag rakhte hain
@@ -76,6 +80,10 @@ function App() {
           <Route path="/merchant/qr-codes" element={<QrCodes />} />
           <Route path="/merchant/payment-links" element={<PaymentLinks />} />
           <Route path="/merchant/settlements" element={<Settlements />} />
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/users" element={<UserManagement />} />
+          <Route path="/admin/merchants" element={<MerchantManagement />} />
+          <Route path="/admin/transactions" element={<TransactionMonitor />} />
           {userNavItems
             .filter((item) => !implemented.has(item.path))
             .map((item) => (

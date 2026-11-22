@@ -1,6 +1,5 @@
-import { Link2, Plus, Trash2, Edit2, Copy, CheckCircle, AlertCircle, Loader2, ExternalLink } from "lucide-react";
+import { Link2, Plus, Trash2, Copy, CheckCircle, AlertCircle, Loader2, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { listPaymentLinks, createPaymentLink, updatePaymentLinkStatus } from "../../api/merchant";
 import type { PaymentLink, PaginatedResponse } from "../../api/merchant";
 import { getErrorMessage } from "../../api/client";
@@ -14,7 +13,6 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function PaymentLinks() {
-  const navigate = useNavigate();
   const [links, setLinks] = useState<PaymentLink[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

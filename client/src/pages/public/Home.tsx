@@ -5,7 +5,6 @@ import {
   Users,
   Bot,
   PieChart,
-  Smartphone,
   CheckCircle2,
   Lock,
   QrCode,

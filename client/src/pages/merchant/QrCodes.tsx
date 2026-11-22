@@ -1,6 +1,5 @@
-import { QrCode, Plus, Trash2, Edit2, Eye, Copy, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { QrCode, Plus, Trash2, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { listQrCodes, createQrCode, updateQrCodeStatus } from "../../api/merchant";
 import type { QrCode as QrCodeType } from "../../api/merchant";
 import { getErrorMessage } from "../../api/client";
@@ -12,7 +11,6 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function QrCodes() {
-  const navigate = useNavigate();
   const [qrCodes, setQrCodes] = useState<QrCodeType[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

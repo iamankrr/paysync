@@ -44,6 +44,10 @@ export const userNavItems: NavItem[] = [
   { label: "QR Codes", path: "/merchant/qr-codes", icon: QrCode },
   { label: "Payment Links", path: "/merchant/payment-links", icon: Link2 },
   { label: "Settlements", path: "/merchant/settlements", icon: CreditCard },
+  { label: "Admin Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+  { label: "User Management", path: "/admin/users", icon: Users },
+  { label: "Merchant Approvals", path: "/admin/merchants", icon: Building2 },
+  { label: "System Transactions", path: "/admin/transactions", icon: ArrowLeftRight },
   { label: "Notifications", path: "/notifications", icon: Bell },
   { label: "Profile & Settings", path: "/settings", icon: Settings },
 ];
