@@ -11,6 +11,7 @@ import budgetRoutes from "./modules/budgets/budget.routes";
 import analyticsRoutes from "./modules/analytics/analytics.routes";
 import subscriptionRoutes from "./modules/subscriptions/subscription.routes";
 import assistantRoutes from "./modules/assistant/assistant.routes";
+import merchantRoutes from "./modules/merchant/merchant.routes";
 
 const app = express();
 
@@ -54,6 +55,7 @@ app.use("/api/budgets", budgetRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/assistant", assistantRoutes);
+app.use("/api/merchant", merchantRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

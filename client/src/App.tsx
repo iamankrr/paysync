@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
+import PublicLayout from "./components/layout/PublicLayout";
+import Home from "./pages/public/Home";
 import { userNavItems } from "./components/layout/navItems";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
@@ -16,6 +18,11 @@ import Transactions from "./pages/user/Transactions";
 import Wallet from "./pages/user/Wallet";
 import AiAssistant from "./pages/user/AiAssistant";
 import Subscriptions from "./pages/user/Subscriptions";
+import MerchantOnboarding from "./pages/merchant/MerchantOnboarding";
+import MerchantDashboard from "./pages/merchant/MerchantDashboard";
+import QrCodes from "./pages/merchant/QrCodes";
+import PaymentLinks from "./pages/merchant/PaymentLinks";
+import Settlements from "./pages/merchant/Settlements";
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
 
 // Jin pages ka asli kaam ho chuka hai, unko ComingSoon se alag rakhte hain
@@ -37,6 +44,13 @@ const implemented = new Set([
 function App() {
   return (
     <Routes>
+      {/* Public Marketing Website */}
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/features" element={<Home />} />
+        <Route path="/resources" element={<Home />} />
+      </Route>
+
       <Route element={<GuestRoute />}>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
@@ -57,6 +71,11 @@ function App() {
           <Route path="/budget" element={<BudgetManager />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
           <Route path="/ai-assistant" element={<AiAssistant />} />
+          <Route path="/merchant/onboarding" element={<MerchantOnboarding />} />
+          <Route path="/merchant/dashboard" element={<MerchantDashboard />} />
+          <Route path="/merchant/qr-codes" element={<QrCodes />} />
+          <Route path="/merchant/payment-links" element={<PaymentLinks />} />
+          <Route path="/merchant/settlements" element={<Settlements />} />
           {userNavItems
             .filter((item) => !implemented.has(item.path))
             .map((item) => (
@@ -65,7 +84,7 @@ function App() {
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

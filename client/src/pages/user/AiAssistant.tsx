@@ -44,19 +44,21 @@ export default function AiAssistant() {
     const question = raw.trim();
     if (question.length < 2 || loading) return;
 
-    setMessages((m) => [...m, { id: crypto.randomUUID(), role: "user", text: question }]);
+    const generateId = () => (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Math.random().toString(36).substring(2));
+
+    setMessages((m) => [...m, { id: generateId(), role: "user", text: question }]);
     setInput("");
     setLoading(true);
     try {
       const reply = await askAssistantRequest(question);
       setMessages((m) => [
         ...m,
-        { id: crypto.randomUUID(), role: "assistant", text: reply.answer, sources: reply.sources },
+        { id: generateId(), role: "assistant", text: reply.answer, sources: reply.sources },
       ]);
     } catch (err) {
       setMessages((m) => [
         ...m,
-        { id: crypto.randomUUID(), role: "assistant", text: getErrorMessage(err), isError: true },
+        { id: generateId(), role: "assistant", text: getErrorMessage(err), isError: true },
       ]);
     } finally {
       setLoading(false);
