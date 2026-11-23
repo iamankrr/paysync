@@ -1,9 +1,0 @@
-{
-  "dependencies": {
-    "@types/qrcode.react": "^1.0.5",
-    "clsx": "^2.1.1",
-    "framer-motion": "^14.14.0",
-    "qrcode.react": "^4.2.0",
-    "tailwind-merge": "^3.7.1"
-  }
-}
