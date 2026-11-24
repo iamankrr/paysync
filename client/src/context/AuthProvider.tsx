@@ -29,6 +29,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Settings page profile badalne ke baad ye event bhejta hai
+  useEffect(() => {
+    function onUpdated() {
+      meRequest()
+        .then((me) => setUser(me))
+        .catch(() => {});
+    }
+    window.addEventListener("paysync:user-updated", onUpdated);
+    return () => window.removeEventListener("paysync:user-updated", onUpdated);
+  }, []);
+
   const login = useCallback(async (payload: LoginPayload) => {
     const { token, user: loggedInUser } = await loginRequest(payload);
     localStorage.setItem(TOKEN_KEY, token);

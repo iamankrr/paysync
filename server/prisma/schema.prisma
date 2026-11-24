@@ -106,6 +106,8 @@ model User {
   paymentRequestsMade     PaymentRequest[] @relation("RequestsMade")
   paymentRequestsReceived PaymentRequest[] @relation("RequestsReceived")
   notifications           Notification[]
+  passwordResetTokens     PasswordResetToken[]
+  tokenVersion            Int                      @default(0)
 
 
 
@@ -502,4 +504,18 @@ model Notification {
   @@index([userId, createdAt])
   @@index([userId, readAt])
   @@map("notifications")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
 }

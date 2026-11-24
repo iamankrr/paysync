@@ -17,9 +17,9 @@ export function initSocket(httpServer: HttpServer): Server {
     try {
       const token = socket.handshake.auth?.token;
       if (typeof token !== "string" || !token) throw new Error("no token");
-      const { userId } = verifyAccessToken(token);
-      const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, status: true } });
-      if (!user || user.status !== "ACTIVE") throw new Error("inactive");
+      const { userId, tokenVersion } = verifyAccessToken(token);
+      const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, status: true, tokenVersion: true } });
+      if (!user || user.status !== "ACTIVE" || user.tokenVersion !== tokenVersion) throw new Error("inactive");
       socket.data.userId = user.id;
       next();
     } catch {

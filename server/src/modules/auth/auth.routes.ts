@@ -1,14 +1,35 @@
 import { Router } from "express";
 import { authenticate, requireRole } from "../../middleware/auth";
 import { validate } from "../../middleware/validate";
-import { login, me, register } from "./auth.controller";
-import { loginSchema, registerSchema } from "./auth.schema";
+import {
+  changeMyPassword,
+  forgotPassword,
+  login,
+  logoutEverywhere,
+  me,
+  register,
+  resetMyPassword,
+  updateMyProfile,
+} from "./auth.controller";
+import {
+  changePasswordSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  updateProfileSchema,
+} from "./auth.schema";
 
 const router = Router();
 
 router.post("/register", validate(registerSchema), register);
 router.post("/login", validate(loginSchema), login);
 router.get("/me", authenticate, me);
+router.patch("/profile", authenticate, validate(updateProfileSchema), updateMyProfile);
+router.post("/change-password", authenticate, validate(changePasswordSchema), changeMyPassword);
+router.post("/logout-all", authenticate, logoutEverywhere);
+router.post("/forgot-password", validate(forgotPasswordSchema), forgotPassword);
+router.post("/reset-password", validate(resetPasswordSchema), resetMyPassword);
 
 // TEMPORARY: sirf role-based access test karne ke liye, baad mein hata denge
 router.get("/admin-check", authenticate, requireRole("ADMIN"), (_req, res) => {

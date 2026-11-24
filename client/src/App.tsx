@@ -29,6 +29,10 @@ import MerchantManagement from "./pages/admin/MerchantManagement";
 import TransactionMonitor from "./pages/admin/TransactionMonitor";
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
 import PaymentRequests from "./pages/user/PaymentRequests";
+import Settings from "./pages/user/Settings";
+import Notifications from "./pages/user/Notifications";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 import InfoPage from "./pages/public/InfoPage";
 
 // Jin pages ka asli kaam ho chuka hai, unko ComingSoon se alag rakhte hain
@@ -36,7 +40,7 @@ const implemented = new Set([
   "/dashboard",
   "/wallet",
   "/send",
-  "/receive", "/requests",
+  "/receive", "/requests", "/settings", "/notifications",
   "/transactions",
   "/expenses",
   "/split",
@@ -61,6 +65,8 @@ function App() {
       <Route element={<GuestRoute />}>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
       </Route>
 
       <Route element={<ProtectedRoute />}>
@@ -70,6 +76,8 @@ function App() {
           <Route path="/send" element={<SendMoney />} />
           <Route path="/receive" element={<ReceiveMoney />} />
           <Route path="/requests" element={<PaymentRequests />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/notifications" element={<Notifications />} />
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/expenses" element={<Expenses />} />
           <Route path="/split" element={<Navigate to="/groups" replace />} />

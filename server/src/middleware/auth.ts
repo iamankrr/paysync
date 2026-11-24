@@ -16,15 +16,16 @@ export const authenticate = asyncHandler(
     }
 
     let userId: string;
+    let tokenVersion: number;
     try {
-      userId = verifyAccessToken(header.slice(7)).userId;
+      ({ userId, tokenVersion } = verifyAccessToken(header.slice(7)));
     } catch {
       throw new ApiError(401, "Invalid or expired token");
     }
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: publicUserSelect,
+      select: { ...publicUserSelect, tokenVersion: true },
     });
 
     if (!user) {
@@ -34,7 +35,13 @@ export const authenticate = asyncHandler(
       throw new ApiError(403, "Your account is suspended");
     }
 
-    req.user = user;
+    // Password change / reset / "sign out everywhere" ke baad purane tokens yahin rok diye jate hain
+    if (user.tokenVersion !== tokenVersion) {
+      throw new ApiError(401, "Session expired. Please log in again");
+    }
+
+    const { tokenVersion: _tv, ...publicUser } = user;
+    req.user = publicUser;
     next();
   },
 );

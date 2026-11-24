@@ -1,8 +1,23 @@
 import { Request, Response } from "express";
 import { ApiError } from "../../utils/ApiError";
 import { asyncHandler } from "../../utils/asyncHandler";
-import { LoginInput, RegisterInput } from "./auth.schema";
-import { loginUser, registerUser } from "./auth.service";
+import {
+  ChangePasswordInput,
+  ForgotPasswordInput,
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+  UpdateProfileInput,
+} from "./auth.schema";
+import {
+  changePassword,
+  loginUser,
+  logoutAllDevices,
+  registerUser,
+  requestPasswordReset,
+  resetPassword,
+  updateProfile,
+} from "./auth.service";
 
 export const register = asyncHandler(async (req: Request, res: Response): Promise<void> => {
   const user = await registerUser(req.body as RegisterInput);
@@ -33,4 +48,36 @@ export const me = asyncHandler(async (req: Request, res: Response): Promise<void
     success: true,
     data: { user: req.user },
   });
+});
+
+export const updateMyProfile = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  if (!req.user) throw new ApiError(401, "Authentication required");
+  const user = await updateProfile(req.user.id, req.body as UpdateProfileInput);
+  res.status(200).json({ success: true, message: "Profile updated", data: { user } });
+});
+
+export const changeMyPassword = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  if (!req.user) throw new ApiError(401, "Authentication required");
+  const { token } = await changePassword(req.user.id, req.body as ChangePasswordInput);
+  res.status(200).json({ success: true, message: "Password changed. Other devices were signed out.", data: { token } });
+});
+
+export const logoutEverywhere = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  if (!req.user) throw new ApiError(401, "Authentication required");
+  const { token } = await logoutAllDevices(req.user.id);
+  res.status(200).json({ success: true, message: "Signed out of all other devices", data: { token } });
+});
+
+export const forgotPassword = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  const { devResetLink } = await requestPasswordReset(req.body as ForgotPasswordInput);
+  res.status(200).json({
+    success: true,
+    message: "If that email is registered, a reset link has been sent.",
+    data: devResetLink ? { devResetLink } : {},
+  });
+});
+
+export const resetMyPassword = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+  await resetPassword(req.body as ResetPasswordInput);
+  res.status(200).json({ success: true, message: "Password updated. You can log in now." });
 });
