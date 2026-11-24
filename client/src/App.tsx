@@ -28,6 +28,7 @@ import UserManagement from "./pages/admin/UserManagement";
 import MerchantManagement from "./pages/admin/MerchantManagement";
 import TransactionMonitor from "./pages/admin/TransactionMonitor";
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
+import InfoPage from "./pages/public/InfoPage";
 
 // Jin pages ka asli kaam ho chuka hai, unko ComingSoon se alag rakhte hain
 const implemented = new Set([
@@ -50,6 +51,7 @@ function App() {
     <Routes>
       {/* Public Marketing Website */}
       <Route element={<PublicLayout />}>
+          <Route path="/info/:slug" element={<InfoPage />} />
         <Route path="/" element={<Home />} />
         <Route path="/features" element={<Home />} />
         <Route path="/resources" element={<Home />} />

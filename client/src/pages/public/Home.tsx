@@ -1,190 +1,160 @@
-import { useState } from "react";
+import type { ElementType, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight, ShieldCheck, Zap, Users, Bot, PieChart, CheckCircle2, Lock,
-  QrCode, Send, ArrowDownToLine, Wallet as WalletIcon, CreditCard, Sparkles
-} from "lucide-react";
+import { ArrowRight, ShieldCheck, Zap, Users, Bot, PieChart, Lock, Wallet as WalletIcon, Scale } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import PhoneFrame from "../../components/mockups/PhoneFrame";
+import Reveal from "../../components/Reveal";
+import {
+  WalletScreen, BigSendPhone, SendScreen, CardMockup, AnalyticsMockup, SplitMockup, AiChatMockup,
+} from "../../components/mockups/Mockups";
+
+function FloatCard({ children, className, delay, reduce }: { children: ReactNode; className: string; delay: number; reduce: boolean }) {
+  return (
+    <motion.div
+      animate={reduce ? undefined : { y: [0, -10, 0] }}
+      transition={{ repeat: Infinity, duration: 4, ease: "easeInOut", delay }}
+      className={`absolute z-30 hidden rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-xl sm:block ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 export default function Home() {
-  const [sendReqTab, setSendReqTab] = useState<"send" | "request">("send");
+  const reduce = useReducedMotion() ?? false;
 
   return (
     <div className="w-full overflow-hidden bg-white">
-      {/* 1. HERO SECTION */}
-      <section className="relative bg-[#5CC8F5] pt-24 pb-20 md:pt-32 md:pb-40 text-[#003087] overflow-hidden">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center max-w-4xl mx-auto space-y-6">
-            <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tighter leading-none text-[#003087]">
-              Send, Receive & Manage Money Smarter.
-            </h1>
-            <p className="text-xl sm:text-2xl font-medium text-[#003087]/90 max-w-2xl mx-auto">
-              Join millions using PaySync for instant transfers, split bills, smart budgeting, and AI-driven insights.
+      {/* 1. HERO */}
+      <section className="relative overflow-hidden bg-[#5CC8F5] pt-20 text-[#003087] md:pt-28">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-4xl space-y-6 text-center">
+            <h1 className="text-5xl font-extrabold leading-none tracking-tighter sm:text-7xl">Send, Receive & Manage Money Smarter.</h1>
+            <p className="mx-auto max-w-2xl text-xl font-medium text-[#003087]/90 sm:text-2xl">
+              Instant transfers, split bills, smart budgeting and an AI assistant, all in one simulated wallet.
             </p>
             <div className="flex flex-wrap justify-center gap-4 pt-4">
-              <Link to="/signup" className="rounded-full bg-[#003087] px-10 py-4 text-base font-bold text-white shadow-lg transition hover:bg-[#002B80] hover:scale-105">
-                Get Started
-              </Link>
+              <Link to="/signup" className="rounded-full bg-[#003087] px-10 py-4 text-base font-bold text-white shadow-lg transition hover:scale-105 hover:bg-[#002B80]">Get Started</Link>
             </div>
           </div>
 
-          {/* Floating Mockup Hero */}
-          <div className="mt-20 relative max-w-3xl mx-auto">
-            <motion.div
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.8 }}
-              className="rounded-3xl bg-white p-4 sm:p-6 shadow-2xl border border-white/50"
-            >
-              <div className="rounded-2xl bg-slate-900 p-8 text-white h-64 md:h-80 flex items-center justify-center text-xl font-bold">
-                [PaySync Wallet Dashboard Mockup]
-              </div>
+          {/* phone, cropped at the bottom edge of the hero */}
+          <div className="relative mx-auto mt-14 flex h-[380px] max-w-3xl justify-center overflow-visible md:h-[460px]">
+            <motion.div initial={reduce ? false : { y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.8 }} className="relative h-full overflow-hidden">
+              <PhoneFrame size="lg"><WalletScreen /></PhoneFrame>
             </motion.div>
-            <motion.div
-              animate={{ y: [0, -10, 0] }}
-              transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-              className="absolute -top-10 -right-10 rounded-2xl bg-white p-4 shadow-xl border border-slate-100 hidden md:block"
-            >
-              <p className="text-xs text-slate-500">Received from Rahul</p>
-              <p className="font-bold text-emerald-600">₹500.00</p>
-            </motion.div>
+            <FloatCard reduce={reduce} delay={0} className="left-[6%] top-10 md:left-[10%]">
+              <p className="text-xs text-slate-500">Received from Rahul</p><p className="font-bold text-emerald-600">₹500.00</p>
+            </FloatCard>
+            <FloatCard reduce={reduce} delay={1.3} className="right-[4%] top-28 md:right-[8%]">
+              <p className="text-xs text-slate-500">Goa Trip</p><p className="font-bold text-purple-700">Split bill settled ✓</p>
+            </FloatCard>
+            <FloatCard reduce={reduce} delay={2.6} className="bottom-24 left-[2%] md:left-[6%]">
+              <p className="text-xs text-slate-500">Budget alert</p><p className="font-bold text-amber-600">80% used</p>
+            </FloatCard>
           </div>
         </div>
       </section>
 
-      {/* 2. FEATURE SECTIONS - Pastel Panels */}
-      <section className="py-24 bg-slate-50">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-20">
-
-          <FeatureSection
-            title="Send & receive money in seconds"
-            desc="Pay friends, family, or merchants instantly with zero hassle. Multi-layered protection ensures every transaction reaches the right wallet."
-            icon={Zap}
-            color="bg-blue-50"
-            imgPlaceholder="[Send Money Interface Mockup]"
-          />
-
-          <FeatureSection
-            title="Load your digital wallet effortlessly"
-            desc="Store virtual funds securely in your PaySync wallet. Quick top-ups via UPI, Card, or Net Banking mean you are always ready."
-            icon={WalletIcon}
-            color="bg-emerald-50"
-            imgPlaceholder="[Digital Wallet Mockup]"
-            reverse
-          />
-
-          <FeatureSection
-            title="Smart expense tracking & monthly budgets"
-            desc="Categorize expenses automatically. Set overall or category-level monthly budgets and receive alerts before you overspend."
-            icon={PieChart}
-            color="bg-amber-50"
-            imgPlaceholder="[Expense Analytics Mockup]"
-          />
-
-          <FeatureSection
-            title="Split bills & settle up seamlessly"
-            desc="Planning a trip or dinner with friends? Create groups, record shared expenses, and let PaySync compute simplified settlements."
-            icon={Users}
-            color="bg-purple-50"
-            imgPlaceholder="[Split Bills Interface Mockup]"
-            reverse
-          />
-
-          <FeatureSection
-            title="Ask anything in English or Hinglish"
-            desc="Get instant answers directly from your live PaySync data, powered by our rule-based finance assistant."
-            icon={Bot}
-            color="bg-orange-50"
-            imgPlaceholder="[AI Finance Assistant Chat Mockup]"
-          />
+      {/* 2. FEATURES */}
+      <section id="features" className="scroll-mt-24 bg-slate-50 py-24">
+        <div className="mx-auto max-w-7xl space-y-24 px-4 sm:px-6 lg:space-y-32 lg:px-8">
+          <FeatureSection id="send" title="Send & receive money in seconds" icon={Zap} color="bg-blue-50"
+            desc="Pay friends and merchants from your PaySync wallet. Every transfer uses an idempotency key and a double-entry ledger, so a retry never pays twice."
+            mock={<PhoneFrame><SendScreen /></PhoneFrame>} />
+          <FeatureSection id="wallet" title="Load your digital wallet effortlessly" icon={WalletIcon} color="bg-emerald-50" reverse
+            desc="Keep virtual funds in your PaySync wallet. Top-ups via UPI, Card or Net Banking are simulated, so you can try everything with no real money."
+            mock={<CardMockup />} />
+          <FeatureSection id="expenses" title="Smart expense tracking & monthly budgets" icon={PieChart} color="bg-amber-50"
+            desc="Expenses are auto-categorized. Set overall or category budgets and get alerts before you overspend."
+            mock={<AnalyticsMockup />} />
+          <FeatureSection id="split" title="Split bills & settle up seamlessly" icon={Users} color="bg-purple-50" reverse
+            desc="Create groups, record shared expenses and let PaySync compute the fewest settlements needed to square everyone up."
+            mock={<SplitMockup />} />
+          <FeatureSection id="ai" title="Ask anything in English or Hinglish" icon={Bot} color="bg-orange-50"
+            desc="Get answers from your own PaySync data through a rule-based finance assistant that understands English and Hinglish."
+            mock={<AiChatMockup />} />
         </div>
       </section>
 
-      {/* 3. COMBINED DEEP NAVY SECTION */}
+      {/* 3. DEEP BLUE */}
       <section className="bg-[#002B80] py-24 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-16 items-center">
+        <div className="mx-auto grid max-w-7xl items-center gap-16 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="space-y-6">
             <h2 className="text-5xl font-extrabold tracking-tight">Send Fast. Spend Smart.</h2>
-            <p className="text-xl text-blue-100">Experience modern financial management designed for simplicity, security, and intelligence.</p>
-            <div className="grid grid-cols-3 gap-4 pt-6">
-              {[ { l: "Instant", v: "100ms" }, { l: "Secure", v: "256-bit" }, { l: "Active", v: "24/7" } ].map(s => (
-                <div key={s.l} className="bg-white/10 p-4 rounded-2xl border border-white/10">
-                  <p className="text-xs text-blue-200 uppercase">{s.l}</p>
-                  <p className="font-bold text-xl">{s.v}</p>
-                </div>
+            <p className="text-xl text-blue-100">Modern money management built around simple flows and checks you can actually inspect in the code.</p>
+            <div className="grid grid-cols-1 gap-4 pt-6 sm:grid-cols-3">
+              {["JWT Auth", "Idempotent Payments", "Ledger Checks"].map((l) => (
+                <div key={l} className="rounded-2xl border border-white/10 bg-white/10 p-4 text-sm font-bold">{l}</div>
               ))}
             </div>
           </div>
-          <div className="rounded-3xl bg-white/5 p-8 border border-white/10 shadow-2xl">
-            <div className="rounded-2xl bg-white p-8 text-slate-900 h-80 flex items-center justify-center font-bold text-xl">
-              [Send Money Interface Mockup]
-            </div>
+          <div className="relative flex items-center justify-center rounded-3xl border border-white/10 bg-white/5 px-8 py-10 lg:min-h-[440px] lg:py-0">
+            <div className="lg:-my-14"><BigSendPhone /></div>
           </div>
         </div>
       </section>
 
-      {/* 4. SECURITY SECTION */}
-      <section className="py-24 bg-white">
+      {/* 4. SECURITY */}
+      <section id="security" className="scroll-mt-24 bg-white py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-4xl font-extrabold text-center mb-16 text-slate-900">Security you can trust.</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <SecurityCard icon={Lock} title="Encrypted Transactions" desc="All data transmission uses 256-bit encryption. Your financial information is never exposed to third parties." />
-            <SecurityCard icon={ShieldCheck} title="Ledger Invariant Audit" desc="System ledger checks ensure total system balance equals zero, guaranteeing absolute transactional integrity." />
-            <SecurityCard icon={Zap} title="Fraud Prevention" desc="Idempotency keys prevent duplicate payments while row-locking safeguards against concurrent race conditions." />
+          <h2 className="mb-4 text-center text-4xl font-extrabold text-slate-900">Built with safety checks.</h2>
+          <p className="mx-auto mb-16 max-w-2xl text-center text-slate-600">What is actually implemented in this project. It is a demo, so no real money moves.</p>
+          <div className="grid gap-8 md:grid-cols-3">
+            <SecurityCard icon={Lock} tone="bg-blue-100 text-blue-700" title="Authenticated access"
+              desc="JWT sessions, bcrypt-hashed passwords and role-based access (user, merchant, admin). The user always comes from the token, never from the request body." />
+            <SecurityCard icon={ShieldCheck} tone="bg-emerald-100 text-emerald-700" title="Safe payments"
+              desc="Idempotency keys stop duplicate payments, and wallet rows are locked in a fixed order so concurrent transfers cannot race." />
+            <SecurityCard icon={Scale} tone="bg-violet-100 text-violet-700" title="Ledger checks"
+              desc="Double-entry ledger with database CHECK constraints (no negative balance), and an audit that the system balance sums to zero." />
           </div>
         </div>
       </section>
 
-      {/* 5. QR CODE SECTION */}
-      <section className="py-24 bg-[#5CC8F5]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-12">
-          <div className="text-[#003087] space-y-4">
-            <h2 className="text-5xl font-extrabold">Your Financial World. All in One App.</h2>
+      {/* 5. QR */}
+      <section id="get-app" className="scroll-mt-24 bg-[#5CC8F5] py-24">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-12 px-4 sm:px-6 md:flex-row lg:px-8">
+          <div className="space-y-4 text-[#003087]">
+            <h2 className="text-4xl font-extrabold sm:text-5xl">Your Financial World. All in One App.</h2>
             <p className="text-xl font-medium">Scan to sign up on mobile.</p>
           </div>
-          <div className="bg-white p-6 rounded-3xl shadow-xl">
-            <QRCodeSVG value={`${window.location.origin}/signup`} size={200} />
-          </div>
+          <div className="rounded-3xl bg-white p-6 shadow-xl"><QRCodeSVG value={`${window.location.origin}/signup`} size={200} /></div>
         </div>
       </section>
     </div>
   );
 }
 
-function FeatureSection({ title, desc, icon: Icon, color, imgPlaceholder, reverse }: any) {
+type FeatureProps = { id: string; title: string; desc: string; icon: ElementType; color: string; mock: ReactNode; reverse?: boolean };
+
+function FeatureSection({ id, title, desc, icon: Icon, color, mock, reverse }: FeatureProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      className={`grid lg:grid-cols-2 gap-12 items-center ${reverse ? "lg:flex-row-reverse" : ""}`}
-    >
-      <div className={`rounded-[2rem] ${color} p-12 min-h-[400px] flex items-center justify-center text-slate-900 font-bold text-lg shadow-inner`}>
-        {imgPlaceholder}
-      </div>
-      <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-white rounded-2xl shadow-sm"><Icon className="h-6 w-6 text-[#0070E0]" /></div>
-          <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight">{title}</h2>
+    <Reveal>
+      <div id={id} className="grid scroll-mt-28 items-center gap-12 lg:grid-cols-2">
+        {/* panel stays centered; the phone is taller than the panel so it pokes out top and bottom */}
+        <div className={`relative flex items-center justify-center rounded-[2rem] ${color} px-6 py-12 shadow-inner lg:min-h-[420px] lg:py-0 ${reverse ? "lg:order-2" : ""}`}>
+          <div className="lg:-my-12">{mock}</div>
         </div>
-        <p className="text-xl text-slate-600">{desc}</p>
-        <Link to="/signup" className="inline-flex items-center gap-2 font-bold text-[#0070E0] hover:text-[#003087] text-lg">
-          Learn more <ArrowRight className="h-5 w-5" />
-        </Link>
+        <div className="space-y-6">
+          <div className="flex items-center gap-3">
+            <div className="rounded-2xl bg-white p-3 shadow-sm"><Icon className="h-6 w-6 text-[#0070E0]" /></div>
+            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">{title}</h2>
+          </div>
+          <p className="text-xl text-slate-600">{desc}</p>
+          <Link to="/signup" className="inline-flex items-center gap-2 text-lg font-bold text-[#0070E0] hover:text-[#003087]">Try it <ArrowRight className="h-5 w-5" /></Link>
+        </div>
       </div>
-    </motion.div>
+    </Reveal>
   );
 }
 
-function SecurityCard({ icon: Icon, title, desc }: any) {
+function SecurityCard({ icon: Icon, title, desc, tone }: { icon: ElementType; title: string; desc: string; tone: string }) {
   return (
-    <div className="p-8 rounded-3xl border border-slate-100 hover:border-[#0070E0] hover:shadow-xl transition duration-300">
-      <div className="h-14 w-14 rounded-2xl bg-blue-50 flex items-center justify-center text-[#0070E0] mb-6">
-        <Icon className="h-7 w-7" />
-      </div>
-      <h3 className="text-2xl font-bold mb-3">{title}</h3>
-      <p className="text-slate-600 leading-relaxed">{desc}</p>
+    <div className="rounded-3xl border border-slate-100 bg-white p-8 transition duration-300 hover:-translate-y-2 hover:border-[#0070E0] hover:shadow-2xl">
+      <div className={`mb-6 flex h-16 w-16 items-center justify-center rounded-2xl ${tone}`}><Icon className="h-8 w-8" /></div>
+      <h3 className="mb-3 text-2xl font-bold">{title}</h3>
+      <p className="leading-relaxed text-slate-600">{desc}</p>
     </div>
   );
 }

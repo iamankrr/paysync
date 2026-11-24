@@ -3,16 +3,53 @@ import { useState, useEffect } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
+const FOOTER_COLUMNS: { title: string; links: { label: string; to: string }[] }[] = [
+  {
+    title: "Products",
+    links: [
+      { label: "Digital Wallet", to: "/#wallet" },
+      { label: "Send Money", to: "/#send" },
+      { label: "Split Bills", to: "/#split" },
+      { label: "AI Assistant", to: "/#ai" },
+    ],
+  },
+  {
+    title: "Features",
+    links: [
+      { label: "Expense Tracking", to: "/#expenses" },
+      { label: "Monthly Budgets", to: "/#expenses" },
+      { label: "Security Checks", to: "/#security" },
+      { label: "Mobile Sign-up (QR)", to: "/#get-app" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "Get Started", to: "/signup" },
+      { label: "Log In", to: "/login" },
+      { label: "How it works", to: "/info/how-it-works" },
+      { label: "FAQ", to: "/info/faq" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "About this project", to: "/info/about" },
+      { label: "Terms", to: "/info/terms" },
+      { label: "Privacy", to: "/info/privacy" },
+      { label: "Simulation disclaimer", to: "/info/disclaimer" },
+    ],
+  },
+];
+
 export default function PublicLayout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const { user } = useAuth();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -21,6 +58,16 @@ export default function PublicLayout() {
   useEffect(() => {
     setIsMenuOpen(false);
   }, [pathname]);
+
+  // Scroll to #section on the home page, otherwise to top on navigation
+  useEffect(() => {
+    if (hash) {
+      const id = hash.slice(1);
+      const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+      return () => window.clearTimeout(t);
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
 
   return (
     <div className="min-h-screen bg-white font-sans text-slate-900">
@@ -42,10 +89,10 @@ export default function PublicLayout() {
 
               {/* Desktop Nav */}
               <div className="hidden lg:flex items-center gap-8">
-                <Link to="/features" className="text-[15px] font-semibold text-slate-700 hover:text-[#0070E0]">
+                <Link to="/#features" className="text-[15px] font-semibold text-slate-700 hover:text-[#0070E0]">
                   Features
                 </Link>
-                <Link to="/resources" className="text-[15px] font-semibold text-slate-700 hover:text-[#0070E0]">
+                <Link to="/info/how-it-works" className="text-[15px] font-semibold text-slate-700 hover:text-[#0070E0]">
                   Resources
                 </Link>
               </div>
@@ -77,6 +124,7 @@ export default function PublicLayout() {
               )}
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
+                aria-label="Toggle menu"
                 className="lg:hidden rounded-lg p-1 text-slate-600 hover:bg-slate-100"
               >
                 {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -87,10 +135,10 @@ export default function PublicLayout() {
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="lg:hidden absolute top-full left-0 w-full bg-white border-t border-slate-100 shadow-xl py-6 px-4 animate-in fade-in slide-in-from-top-4 duration-200">
+          <div className="lg:hidden absolute top-full left-0 w-full bg-white border-t border-slate-100 shadow-xl py-6 px-4">
             <div className="flex flex-col gap-6">
-              <Link to="/features" className="text-lg font-bold text-[#003087]">Features</Link>
-              <Link to="/resources" className="text-lg font-bold text-[#003087]">Resources</Link>
+              <Link to="/#features" className="text-lg font-bold text-[#003087]">Features</Link>
+              <Link to="/info/how-it-works" className="text-lg font-bold text-[#003087]">Resources</Link>
               <hr className="border-slate-100" />
               {user ? (
                 <Link to="/dashboard" className="text-lg font-bold text-[#003087]">Go to Dashboard</Link>
@@ -110,7 +158,7 @@ export default function PublicLayout() {
       <footer className="bg-[#050505] pt-16 pb-8 text-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-10 mb-16">
-            <div className="col-span-2 lg:col-span-1">
+            <div className="col-span-2 md:col-span-4 lg:col-span-1">
               <Link to="/" className="flex items-center gap-2 mb-6">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white">
                   <Wallet className="h-5 w-5 text-[#003087]" />
@@ -118,17 +166,21 @@ export default function PublicLayout() {
                 <span className="text-xl font-bold tracking-tight text-white">PaySync</span>
               </Link>
               <p className="text-slate-400 text-sm max-w-xs">
-                The smarter way to send, receive and manage your money worldwide.
+                A simulated wallet to send money, split bills and track your spending.
               </p>
             </div>
-            {/* Links */}
-            <div>
-              <h4 className="font-bold mb-6 text-sm uppercase tracking-wider text-slate-500">Products</h4>
-              <ul className="space-y-4 text-[15px]">
-                <li><Link to="/" className="text-slate-300 hover:text-white transition">Digital Wallet</Link></li>
-                <li><Link to="/" className="text-slate-300 hover:text-white transition">Send Money</Link></li>
-              </ul>
-            </div>
+            {FOOTER_COLUMNS.map((col) => (
+              <div key={col.title}>
+                <h4 className="font-bold mb-6 text-sm uppercase tracking-wider text-slate-500">{col.title}</h4>
+                <ul className="space-y-4 text-[15px]">
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      <Link to={l.to} className="text-slate-300 hover:text-white transition">{l.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
           <div className="pt-8 border-t border-slate-800 text-center text-xs text-slate-500">
             <p>Demo project. All payments are simulated.</p>
