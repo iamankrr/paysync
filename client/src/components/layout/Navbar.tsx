@@ -1,4 +1,5 @@
 import { LogOut, Menu, Moon, Sun } from "lucide-react";
+import { NotificationBell } from "./NotificationBell";
 import { useAuth } from "../../hooks/useAuth";
 import { useTheme } from "../../hooks/useTheme";
 
@@ -28,6 +29,7 @@ export function Navbar({ onMenuClick }: NavbarProps) {
       </div>
 
       <div className="flex items-center gap-2">
+        <NotificationBell />
         <button
           onClick={toggleTheme}
           className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
