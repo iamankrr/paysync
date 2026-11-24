@@ -191,7 +191,7 @@ export default function PaymentLinks() {
                         {link.status === "PAUSED" && (
                           <button
                             onClick={() => handleStatusChange(link.id, "ACTIVE")}
-                            className="p-2 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
+                            className="p-2 text-slate-400 hover:text-brand-600 dark:hover:text-brand-300 transition"
                             title="Activate"
                           >
                             <CheckCircle className="h-4 w-4" />

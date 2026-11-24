@@ -24,27 +24,27 @@ export function TransactionRow({ txn }: { txn: TransactionItem }) {
   const { title, icon: Icon } = describe(txn);
 
   return (
-    <div className="flex items-center gap-3 py-3">
+    <div className="flex items-center gap-3 py-3.5">
       <div
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
           isCredit
-            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-            : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+            ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400"
+            : "bg-brand-100 text-navy dark:bg-brand-500/15 dark:text-brand-300"
         }`}
       >
         <Icon className="h-5 w-5" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{title}</p>
+        <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{title}</p>
         <p className="truncate text-xs text-slate-500 dark:text-slate-400">
           {txn.note ? `${txn.note} · ` : ""}
           {formatDateTime(txn.createdAt)}
         </p>
       </div>
-      <div className="text-right">
+      <div className="shrink-0 text-right">
         <p
-          className={`text-sm font-semibold ${
-            isCredit ? "text-emerald-600 dark:text-emerald-400" : "text-slate-900 dark:text-white"
+          className={`text-sm font-bold ${
+            isCredit ? "text-emerald-600 dark:text-emerald-400" : "text-navy dark:text-white"
           }`}
         >
           {isCredit ? "+" : "-"}

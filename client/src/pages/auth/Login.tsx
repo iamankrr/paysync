@@ -38,7 +38,7 @@ export default function Login() {
       footer={
         <>
           New to PaySync?{" "}
-          <Link to="/signup" className="font-medium text-emerald-400 hover:text-emerald-300">
+          <Link to="/signup" className="font-medium text-brand-400 hover:text-brand-300">
             Create an account
           </Link>
         </>

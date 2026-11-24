@@ -87,10 +87,10 @@ export default function Wallet() {
 
       <ErrorBanner message={loadError} />
 
-      <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white shadow-lg">
-        <p className="text-sm text-emerald-50/90">Available balance</p>
+      <div className="rounded-2xl bg-gradient-to-br from-navy to-brand-600 p-6 text-white shadow-lg">
+        <p className="text-sm text-white/90">Available balance</p>
         <p className="mt-2 text-4xl font-bold">{loading ? "—" : formatCurrency(wallet?.balance ?? 0)}</p>
-        <p className="mt-3 text-xs text-emerald-50/80">
+        <p className="mt-3 text-xs text-white/80">
           Simulated money. No real bank or UPI transfer happens in PaySync.
         </p>
       </div>
@@ -108,7 +108,7 @@ export default function Wallet() {
                   key={q}
                   type="button"
                   onClick={() => changeAmount(String(q))}
-                  className="rounded-full border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 transition hover:border-emerald-500 hover:bg-emerald-500/10 dark:border-slate-700 dark:text-slate-300"
+                  className="rounded-full border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 transition hover:border-brand-500 hover:bg-brand-500/10 dark:border-slate-700 dark:text-slate-300"
                 >
                   ₹{q.toLocaleString("en-IN")}
                 </button>
@@ -135,7 +135,7 @@ export default function Wallet() {
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">Recent activity</h2>
-            <Link to="/transactions" className="text-sm font-medium text-emerald-600 hover:underline dark:text-emerald-400">
+            <Link to="/transactions" className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
               View all
             </Link>
           </div>

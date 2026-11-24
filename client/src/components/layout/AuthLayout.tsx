@@ -14,8 +14,8 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
     <div className="dark flex min-h-screen items-center justify-center bg-slate-950 p-6">
       <div className="w-full max-w-md">
         <div className="mb-8 flex items-center justify-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500">
-            <Wallet className="h-5 w-5 text-slate-950" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy">
+            <Wallet className="h-5 w-5 text-brand-400" />
           </div>
           <span className="text-2xl font-bold text-white">PaySync</span>
         </div>

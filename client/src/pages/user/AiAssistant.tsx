@@ -92,7 +92,7 @@ export default function AiAssistant() {
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                   m.role === "user"
                     ? "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200"
-                    : "bg-emerald-500 text-slate-950"
+                    : "bg-brand-600 text-white"
                 }`}
               >
                 {m.role === "user" ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
@@ -100,7 +100,7 @@ export default function AiAssistant() {
               <div
                 className={`max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm ${
                   m.role === "user"
-                    ? "bg-emerald-500 text-slate-950"
+                    ? "bg-brand-600 text-white"
                     : m.isError
                       ? "border border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
                       : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100"
@@ -118,7 +118,7 @@ export default function AiAssistant() {
 
           {loading && (
             <div className="flex gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-slate-950">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
                 <Bot className="h-4 w-4" />
               </div>
               <div className="rounded-2xl bg-slate-100 px-4 py-2.5 text-sm text-slate-500 dark:bg-slate-800 dark:text-slate-400">
@@ -137,7 +137,7 @@ export default function AiAssistant() {
                 type="button"
                 onClick={() => void send(s)}
                 disabled={loading}
-                className="rounded-full border border-slate-200 px-3 py-1.5 text-left text-xs font-medium text-slate-600 transition hover:border-emerald-500 hover:bg-emerald-500/10 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300"
+                className="rounded-full border border-slate-200 px-3 py-1.5 text-left text-xs font-medium text-slate-600 transition hover:border-brand-500 hover:bg-brand-500/10 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300"
               >
                 {s}
               </button>
@@ -151,12 +151,12 @@ export default function AiAssistant() {
               maxLength={300}
               placeholder="Ask about your spending, budget, wallet..."
               aria-label="Your question"
-              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
             />
             <button
               type="submit"
               disabled={loading || input.trim().length < 2}
-              className="flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Send className="h-4 w-4" />
               Ask

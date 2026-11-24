@@ -102,7 +102,7 @@ export function SubscriptionFormModal({ initial, onClose, onSaved }: Subscriptio
                   key={p}
                   type="button"
                   onClick={() => setName(p)}
-                  className="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition hover:border-emerald-500 hover:bg-emerald-500/10 dark:border-slate-700 dark:text-slate-300"
+                  className="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition hover:border-brand-500 hover:bg-brand-500/10 dark:border-slate-700 dark:text-slate-300"
                 >
                   {p}
                 </button>

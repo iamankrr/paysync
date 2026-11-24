@@ -121,7 +121,7 @@ export default function GroupDetail() {
   if (!detail) {
     return (
       <div className="space-y-4">
-        <Link to="/groups" className="flex items-center gap-1 text-sm text-emerald-600 hover:underline dark:text-emerald-400">
+        <Link to="/groups" className="flex items-center gap-1 text-sm text-brand-700 hover:underline dark:text-brand-300">
           <ArrowLeft className="h-4 w-4" /> Back to groups
         </Link>
         <ErrorBanner message={error || "Group not found"} />
@@ -135,14 +135,14 @@ export default function GroupDetail() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/groups" className="flex items-center gap-1 text-sm text-emerald-600 hover:underline dark:text-emerald-400">
+        <Link to="/groups" className="flex items-center gap-1 text-sm text-brand-700 hover:underline dark:text-brand-300">
           <ArrowLeft className="h-4 w-4" /> All groups
         </Link>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{detail.group.name}</h1>
           <button
             onClick={() => setShowAdd(true)}
-            className="flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+            className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700"
           >
             <Plus className="h-4 w-4" />
             Add expense
@@ -155,7 +155,7 @@ export default function GroupDetail() {
       <div
         className={`rounded-2xl p-5 text-white shadow-lg ${
           myBalance > 0
-            ? "bg-gradient-to-br from-emerald-500 to-teal-600"
+            ? "bg-gradient-to-br from-navy to-brand-600"
             : myBalance < 0
               ? "bg-gradient-to-br from-rose-500 to-orange-500"
               : "bg-gradient-to-br from-slate-600 to-slate-700"
@@ -240,7 +240,7 @@ export default function GroupDetail() {
                                 }).then(() => showToast("Settlement recorded")),
                             })
                           }
-                          className="rounded-lg border border-emerald-500/40 px-3 py-1.5 text-xs font-medium text-emerald-600 transition hover:bg-emerald-500/10 dark:text-emerald-400"
+                          className="rounded-lg border border-brand-500/40 px-3 py-1.5 text-xs font-medium text-brand-700 transition hover:bg-brand-500/10 dark:text-brand-300"
                         >
                           Mark as paid
                         </button>
@@ -340,7 +340,7 @@ export default function GroupDetail() {
               const canRemove = !memberIsCreator && (isCreator || m.userId === me);
               return (
                 <div key={m.userId} className="flex items-center gap-2 py-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-xs font-bold text-slate-950">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
                     {m.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -389,7 +389,7 @@ export default function GroupDetail() {
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="Email or mobile number"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500"
             />
             <button
               type="submit"
@@ -433,7 +433,7 @@ export default function GroupDetail() {
               className={`flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60 ${
                 pending.danger
                   ? "bg-red-500 text-white hover:bg-red-400"
-                  : "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                  : "bg-brand-600 text-white hover:bg-brand-700"
               }`}
             >
               {pendingBusy ? "Please wait..." : pending.confirmLabel}

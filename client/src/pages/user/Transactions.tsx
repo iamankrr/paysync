@@ -61,7 +61,7 @@ export default function Transactions() {
             onClick={() => changeFilter(f.value)}
             className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
               type === f.value
-                ? "bg-emerald-500 text-slate-950"
+                ? "bg-brand-600 text-white"
                 : "border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             }`}
           >

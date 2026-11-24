@@ -32,7 +32,7 @@ const splitTabs: { value: SplitType; label: string }[] = [
 ];
 
 const smallInput =
-  "w-24 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-right text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white";
+  "w-24 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-right text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white";
 
 export function AddGroupExpenseModal({
   groupId,
@@ -226,7 +226,7 @@ export function AddGroupExpenseModal({
             <button
               type="button"
               onClick={() => setMultiPayer((v) => !v)}
-              className="text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+              className="text-xs font-medium text-brand-700 hover:underline dark:text-brand-300"
             >
               {multiPayer ? "One person paid" : "Multiple people paid"}
             </button>
@@ -274,7 +274,7 @@ export function AddGroupExpenseModal({
                 onClick={() => setSplitType(t.value)}
                 className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition ${
                   splitType === t.value
-                    ? "bg-emerald-500 text-slate-950"
+                    ? "bg-brand-600 text-white"
                     : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                 }`}
               >
@@ -292,7 +292,7 @@ export function AddGroupExpenseModal({
                       type="checkbox"
                       checked={Boolean(selected[m.userId])}
                       onChange={(e) => setSelected((s) => ({ ...s, [m.userId]: e.target.checked }))}
-                      className="h-4 w-4 accent-emerald-500"
+                      className="h-4 w-4 accent-brand-500"
                     />
                     <span className="truncate">{m.name}</span>
                   </label>

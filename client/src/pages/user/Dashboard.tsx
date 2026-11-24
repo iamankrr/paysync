@@ -33,7 +33,7 @@ const quickActions = [
 ];
 
 const cardClass =
-  "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900";
+  "rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,48,135,0.04),0_6px_18px_rgba(0,48,135,0.05)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -81,7 +81,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Hello, {firstName} 👋</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-navy dark:text-white">Hello, {firstName} 👋</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Here is an overview of your wallet and spending.
         </p>
@@ -95,21 +95,21 @@ export default function Dashboard() {
           value={loading ? "—" : formatCurrency(balance ?? 0)}
           note="Simulated money, available to send"
           icon={Wallet}
-          accent="emerald"
+          featured
         />
         <StatCard
           title="Monthly Income"
           value={loading ? "—" : formatCurrency(summary?.income ?? 0)}
           note={monthNote}
           icon={TrendingUp}
-          accent="sky"
+          accent="brand"
         />
         <StatCard
           title="Monthly Expenses"
           value={loading ? "—" : formatCurrency(summary?.expense ?? 0)}
           note={monthNote}
           icon={TrendingDown}
-          accent="rose"
+          accent="brand"
         />
         <StatCard
           title="Budget Left"
@@ -122,18 +122,18 @@ export default function Dashboard() {
               : "Set an overall budget in Budget Manager"
           }
           icon={PiggyBank}
-          accent="amber"
+          accent="brand"
         />
       </div>
 
       {alerts.length > 0 && (
         <div className={cardClass}>
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="flex items-center gap-2 text-base font-bold text-navy dark:text-white">
               <AlertTriangle className="h-4 w-4 text-amber-500" />
               Budget alerts
             </h2>
-            <Link to="/budget" className="text-sm font-medium text-emerald-600 hover:underline dark:text-emerald-400">
+            <Link to="/budget" className="text-sm font-semibold text-navy hover:underline dark:text-brand-300">
               Manage budgets
             </Link>
           </div>
@@ -155,15 +155,17 @@ export default function Dashboard() {
       )}
 
       <div className={cardClass}>
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">Quick actions</h2>
+        <h2 className="text-base font-bold text-navy dark:text-white">Quick actions</h2>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {quickActions.map(({ label, path, icon: Icon }) => (
             <Link
               key={path}
               to={path}
-              className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 p-4 text-center text-sm font-medium text-slate-700 transition hover:border-emerald-500/50 hover:bg-emerald-500/5 dark:border-slate-800 dark:text-slate-300"
+              className="group flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-center text-sm font-semibold text-navy transition duration-200 hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-[0_8px_24px_rgba(0,112,224,0.12)] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-400/60"
             >
-              <Icon className="h-5 w-5 text-emerald-500" />
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-navy transition group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-500/15 dark:text-brand-300">
+                <Icon className="h-5 w-5" />
+              </span>
               {label}
             </Link>
           ))}
@@ -172,8 +174,8 @@ export default function Dashboard() {
 
       <div className={cardClass}>
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">Recent transactions</h2>
-          <Link to="/transactions" className="text-sm font-medium text-emerald-600 hover:underline dark:text-emerald-400">
+          <h2 className="text-base font-bold text-navy dark:text-white">Recent transactions</h2>
+          <Link to="/transactions" className="text-sm font-semibold text-navy hover:underline dark:text-brand-300">
             View all
           </Link>
         </div>

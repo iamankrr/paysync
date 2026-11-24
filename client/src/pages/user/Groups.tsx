@@ -109,7 +109,7 @@ export default function Groups() {
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {groups.map((g) => (
                 <Link key={g.id} to={`/groups/${g.id}`} className="flex items-center gap-3 py-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-navy dark:bg-brand-500/15 dark:text-brand-300">
                     <Users className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">

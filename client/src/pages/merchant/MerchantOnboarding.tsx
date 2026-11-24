@@ -198,7 +198,7 @@ export default function MerchantOnboarding() {
                 value={form.businessName}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 ${
+                className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 ${
                   touched.businessName && validateField("businessName", form.businessName)
                     ? "border-red-500"
                     : "border-slate-300 dark:border-slate-700"
@@ -219,7 +219,7 @@ export default function MerchantOnboarding() {
                 value={form.businessType}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 ${
+                className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 ${
                   touched.businessType && validateField("businessType", form.businessType)
                     ? "border-red-500"
                     : "border-slate-300 dark:border-slate-700"
@@ -245,7 +245,7 @@ export default function MerchantOnboarding() {
                 value={form.gstin}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 ${
+                className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 ${
                   touched.gstin && validateField("gstin", form.gstin)
                     ? "border-red-500"
                     : "border-slate-300 dark:border-slate-700"
@@ -273,7 +273,7 @@ export default function MerchantOnboarding() {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 rows={2}
-                className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 ${
+                className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 ${
                   touched.address && validateField("address", form.address)
                     ? "border-red-500"
                     : "border-slate-300 dark:border-slate-700"
@@ -296,7 +296,7 @@ export default function MerchantOnboarding() {
                   value={form.city}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 ${
+                  className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 ${
                     touched.city && validateField("city", form.city)
                       ? "border-red-500"
                       : "border-slate-300 dark:border-slate-700"
@@ -317,7 +317,7 @@ export default function MerchantOnboarding() {
                   value={form.state}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 ${
+                  className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 ${
                     touched.state && validateField("state", form.state)
                       ? "border-red-500"
                       : "border-slate-300 dark:border-slate-700"
@@ -352,7 +352,7 @@ export default function MerchantOnboarding() {
                   onChange={handleChange}
                   onBlur={handleBlur}
                   maxLength={10}
-                  className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 ${
+                  className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 ${
                     touched.phone && validateField("phone", form.phone)
                       ? "border-red-500"
                       : "border-slate-300 dark:border-slate-700"
@@ -374,7 +374,7 @@ export default function MerchantOnboarding() {
                   value={form.email}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 ${
+                  className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 ${
                     touched.email && validateField("email", form.email)
                       ? "border-red-500"
                       : "border-slate-300 dark:border-slate-700"
@@ -392,7 +392,7 @@ export default function MerchantOnboarding() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-emerald-500 px-4 py-3 text-sm font-semibold text-slate-950 transition:hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-2"
+          className="w-full rounded-lg bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition:hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-2"
         >
           {loading ? (
             <>

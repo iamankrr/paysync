@@ -70,7 +70,7 @@ export default function QrCodes() {
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">QR Codes</h1>
-          <button disabled className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 flex items-center gap-2">
+          <button disabled className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white flex items-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" /> Creating...
           </button>
         </div>
@@ -87,7 +87,7 @@ export default function QrCodes() {
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 flex items-center gap-2"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 flex items-center gap-2"
         >
           <Plus className="h-4 w-4" /> Create QR Code
         </button>
@@ -107,7 +107,7 @@ export default function QrCodes() {
             <p className="mt-1 text-slate-500 dark:text-slate-400">Create your first QR code to start accepting payments</p>
             <button
               onClick={() => setShowModal(true)}
-              className="mt-4 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+              className="mt-4 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
             >
               Create QR Code
             </button>
@@ -159,7 +159,7 @@ export default function QrCodes() {
                         {qr.status === "PAUSED" && (
                           <button
                             onClick={() => handleStatusChange(qr.id, "ACTIVE")}
-                            className="p-2 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
+                            className="p-2 text-slate-400 hover:text-brand-600 dark:hover:text-brand-300 transition"
                             title="Activate"
                           >
                             <CheckCircle className="h-4 w-4" />
@@ -203,7 +203,7 @@ export default function QrCodes() {
                   max="1000000"
                   value={modalData.amount}
                   onChange={e => setModalData(prev => ({ ...prev, amount: e.target.value }))}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
                   placeholder="Leave empty for variable amount"
                 />
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Leave empty to let customer enter amount</p>
@@ -217,7 +217,7 @@ export default function QrCodes() {
                   maxLength={200}
                   value={modalData.description}
                   onChange={e => setModalData(prev => ({ ...prev, description: e.target.value }))}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
                   placeholder="e.g., Invoice #1234"
                 />
               </div>
@@ -229,7 +229,7 @@ export default function QrCodes() {
                   type="datetime-local"
                   value={modalData.expiresAt}
                   onChange={e => setModalData(prev => ({ ...prev, expiresAt: e.target.value }))}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30"
                 />
               </div>
               <div className="flex gap-3 pt-2">
@@ -243,7 +243,7 @@ export default function QrCodes() {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="flex-1 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+                  className="flex-1 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
                   {creating ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : "Create QR Code"}
                 </button>

@@ -88,7 +88,7 @@ export default function MerchantDashboard() {
         <div className="flex gap-2">
           <button
             onClick={() => navigate("/merchant/qr-codes")}
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 flex items-center gap-2"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 flex items-center gap-2"
           >
             <QrCode className="h-4 w-4" /> Create QR Code
           </button>
@@ -125,8 +125,8 @@ export default function MerchantDashboard() {
               onClick={() => navigate("/merchant/qr-codes/new")}
               className="w-full flex items-center gap-3 rounded-lg border border-slate-200 p-4 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 transition"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/30">
-                <QrCode className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-500/15">
+                <QrCode className="h-5 w-5 text-navy dark:text-brand-300" />
               </div>
               <div>
                 <p className="font-medium text-slate-900 dark:text-white">Create QR Code</p>

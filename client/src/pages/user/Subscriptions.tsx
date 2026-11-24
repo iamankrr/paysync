@@ -173,7 +173,7 @@ export default function Subscriptions() {
         </div>
         <button
           onClick={() => setFormState({ item: null })}
-          className="flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+          className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700"
         >
           <Plus className="h-4 w-4" />
           Add subscription
@@ -240,7 +240,7 @@ export default function Subscriptions() {
                           setPayMethod("UPI");
                           setPayTarget(r);
                         }}
-                        className="rounded-lg border border-emerald-500/40 px-3 py-1.5 text-xs font-medium text-emerald-600 transition hover:bg-emerald-500/10 dark:text-emerald-400"
+                        className="rounded-lg border border-brand-500/40 px-3 py-1.5 text-xs font-medium text-brand-700 transition hover:bg-brand-500/10 dark:text-brand-300"
                       >
                         Mark as paid
                       </button>
@@ -262,7 +262,7 @@ export default function Subscriptions() {
                   onClick={() => setTab(t)}
                   className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
                     tab === t
-                      ? "bg-emerald-500 text-slate-950"
+                      ? "bg-brand-600 text-white"
                       : "border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                   }`}
                 >
@@ -316,7 +316,7 @@ export default function Subscriptions() {
                                 setPayMethod("UPI");
                                 setPayTarget(s);
                               }}
-                              className="rounded-lg border border-emerald-500/40 px-3 py-1.5 text-xs font-medium text-emerald-600 transition hover:bg-emerald-500/10 dark:text-emerald-400"
+                              className="rounded-lg border border-brand-500/40 px-3 py-1.5 text-xs font-medium text-brand-700 transition hover:bg-brand-500/10 dark:text-brand-300"
                             >
                               Mark as paid
                             </button>
@@ -385,7 +385,7 @@ export default function Subscriptions() {
               <button
                 onClick={confirmPay}
                 disabled={actionBusy}
-                className="flex-1 rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-60"
+                className="flex-1 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
               >
                 {actionBusy ? "Recording..." : "Mark as paid"}
               </button>
