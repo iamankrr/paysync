@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { ApiError } from "../../utils/ApiError";
+import { notifyMoneyReceived } from "../notifications/notifications.service";
 import { SendInput } from "./transfer.schema";
 
 const txnSelect = {
@@ -97,7 +98,7 @@ export async function sendMoney(
   }
 
   try {
-    return await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const senderWallet = await tx.wallet.findUnique({ where: { userId: senderId } });
       if (!senderWallet) {
         throw new ApiError(500, "Wallet setup incomplete");
@@ -165,6 +166,10 @@ export async function sendMoney(
         replayed: false,
       };
     });
+    if (!result.replayed) {
+      void notifyMoneyReceived(recipient.id, senderId, amount, input.note);
+    }
+    return result;
   } catch (error) {
     // Same key ki do requests ek saath: ek jeetegi, doosri yahan aayegi
     if (

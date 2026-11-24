@@ -3,6 +3,7 @@ import { prisma } from "../../config/prisma";
 import { ApiError } from "../../utils/ApiError";
 import { transferInTx } from "../wallet/transfer.core";
 import { findRecipient } from "../wallet/transfer.service";
+import { notifyUser, rupees } from "../notifications/notifications.service";
 import { CreateRequestInput } from "./requests.schema";
 
 const MAX_PENDING_OUTGOING = 20;
@@ -35,7 +36,7 @@ export async function createRequest(requesterId: string, input: CreateRequestInp
     throw new ApiError(422, `You already have ${MAX_PENDING_OUTGOING} pending requests. Cancel some first.`);
   }
 
-  return prisma.paymentRequest.create({
+  const created = await prisma.paymentRequest.create({
     data: {
       requesterId,
       payerId: payer.id,
@@ -44,6 +45,15 @@ export async function createRequest(requesterId: string, input: CreateRequestInp
     },
     select: requestSelect,
   });
+
+  void notifyUser({
+    userId: payer.id,
+    type: "PAYMENT_REQUEST_RECEIVED",
+    title: "New payment request",
+    body: `${created.requester.name} requested ${rupees(created.amount)}${created.note ? ` · ${created.note}` : ""}`,
+    link: "/requests",
+  });
+  return created;
 }
 
 export async function listRequests(
@@ -61,7 +71,7 @@ export async function listRequests(
   return { requests, pendingIncoming };
 }
 
-export async function payRequest(userId: string, id: string) {
+async function payRequestTx(userId: string, id: string) {
   return prisma.$transaction(async (tx) => {
     // Request row lock: double-click / parallel pay yahin line mein lag jayenge
     await tx.$queryRaw`SELECT id FROM payment_requests WHERE id = ${id} FOR UPDATE`;
@@ -120,6 +130,26 @@ export async function payRequest(userId: string, id: string) {
   });
 }
 
+export async function payRequest(userId: string, id: string) {
+  const result = await payRequestTx(userId, id);
+  if (!result.replayed) {
+    const r = await prisma.paymentRequest.findUnique({
+      where: { id },
+      select: { requesterId: true, amount: true, payer: { select: { name: true } } },
+    });
+    if (r) {
+      void notifyUser({
+        userId: r.requesterId,
+        type: "PAYMENT_REQUEST_PAID",
+        title: "Request paid",
+        body: `${r.payer.name} paid your request of ${rupees(r.amount)}`,
+        link: "/requests",
+      });
+    }
+  }
+  return result;
+}
+
 // Decline (payer) ya Cancel (requester): sirf PENDING request hi band ho sakti hai
 async function closeRequest(
   userId: string,
@@ -138,7 +168,18 @@ async function closeRequest(
     if (!existing) throw new ApiError(404, "Request not found");
     throw new ApiError(409, `This request is already ${existing.status.toLowerCase()}`);
   }
-  return prisma.paymentRequest.findUniqueOrThrow({ where: { id }, select: requestSelect });
+  const closed = await prisma.paymentRequest.findUniqueOrThrow({ where: { id }, select: requestSelect });
+  const declined = next === "DECLINED";
+  void notifyUser({
+    userId: declined ? closed.requester.id : closed.payer.id,
+    type: declined ? "PAYMENT_REQUEST_DECLINED" : "PAYMENT_REQUEST_CANCELLED",
+    title: declined ? "Request declined" : "Request cancelled",
+    body: declined
+      ? `${closed.payer.name} declined your request of ${rupees(closed.amount)}`
+      : `${closed.requester.name} cancelled their request of ${rupees(closed.amount)}`,
+    link: "/requests",
+  });
+  return closed;
 }
 
 export const declineRequest = (userId: string, id: string) => closeRequest(userId, id, "payer", "DECLINED");

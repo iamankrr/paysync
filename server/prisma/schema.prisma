@@ -105,6 +105,8 @@ model User {
   merchantProfile       MerchantProfile?
   paymentRequestsMade     PaymentRequest[] @relation("RequestsMade")
   paymentRequestsReceived PaymentRequest[] @relation("RequestsReceived")
+  notifications           Notification[]
+
 
 
   @@map("users")
@@ -475,4 +477,29 @@ model PaymentRequest {
   @@index([payerId, status, createdAt])
   @@index([requesterId, status, createdAt])
   @@map("payment_requests")
+}
+
+enum NotificationType {
+  MONEY_RECEIVED
+  PAYMENT_REQUEST_RECEIVED
+  PAYMENT_REQUEST_PAID
+  PAYMENT_REQUEST_DECLINED
+  PAYMENT_REQUEST_CANCELLED
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@map("notifications")
 }
