@@ -4,7 +4,8 @@ import { resetPasswordRequest } from "../../api/account";
 import { getErrorMessage } from "../../api/client";
 import { AuthLayout } from "../../components/layout/AuthLayout";
 import { Button } from "../../components/ui/Button";
-import { Input } from "../../components/ui/Input";
+import { ErrorBanner } from "../../components/ui/ErrorBanner";
+import { PasswordInput } from "../../components/ui/PasswordInput";
 
 export default function ResetPassword() {
   const [params] = useSearchParams();
@@ -39,46 +40,45 @@ export default function ResetPassword() {
       title="Set a new password"
       subtitle="Choose a strong password you don't use elsewhere."
       footer={
-        <Link to="/login" className="font-medium text-brand-400 hover:text-brand-300">
+        <Link to="/login" className="font-semibold text-brand-600 hover:text-brand-700 hover:underline dark:text-brand-300 dark:hover:text-brand-200">
           Back to log in
         </Link>
       }
     >
       {!token ? (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-3 text-sm text-red-300">
+        <div className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
           This reset link is incomplete.{" "}
           <Link to="/forgot-password" className="font-semibold underline">
             Request a new one
           </Link>
         </div>
       ) : done ? (
-        <div className="space-y-4">
-          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-3 text-sm text-emerald-200">
+        <div className="space-y-5">
+          <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
             Password updated. All your devices were signed out.
           </div>
-          <Link to="/login" className="block text-center font-semibold text-brand-300 underline">
+          <Link
+            to="/login"
+            className="flex w-full items-center justify-center rounded-full bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+          >
             Go to log in
           </Link>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</div>
-          )}
-          <Input
+          <ErrorBanner message={error} />
+          <PasswordInput
             label="New password"
             name="password"
-            type="password"
             autoComplete="new-password"
             placeholder="At least 8 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <Input
+          <PasswordInput
             label="Confirm new password"
             name="confirm"
-            type="password"
             autoComplete="new-password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}

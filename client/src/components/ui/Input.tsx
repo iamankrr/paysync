@@ -15,7 +15,7 @@ export function Input({ label, id, className = "", ...props }: InputProps) {
       <input
         id={inputId}
         {...props}
-        className={`w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500 dark:[color-scheme:dark] ${className}`}
+        className={`w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500 dark:[color-scheme:dark] ${className}`}
       />
     </div>
   );

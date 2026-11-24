@@ -3,7 +3,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getErrorMessage } from "../../api/client";
 import { AuthLayout } from "../../components/layout/AuthLayout";
 import { Button } from "../../components/ui/Button";
+import { ErrorBanner } from "../../components/ui/ErrorBanner";
 import { Input } from "../../components/ui/Input";
+import { PasswordInput } from "../../components/ui/PasswordInput";
 import { useAuth } from "../../hooks/useAuth";
 
 export default function Login() {
@@ -38,18 +40,14 @@ export default function Login() {
       footer={
         <>
           New to PaySync?{" "}
-          <Link to="/signup" className="font-medium text-brand-400 hover:text-brand-300">
+          <Link to="/signup" className="font-semibold text-brand-600 hover:text-brand-700 hover:underline dark:text-brand-300 dark:hover:text-brand-200">
             Create an account
           </Link>
         </>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
-            {error}
-          </div>
-        )}
+        <ErrorBanner message={error} />
         <Input
           label="Email"
           name="email"
@@ -60,10 +58,9 @@ export default function Login() {
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-        <Input
+        <PasswordInput
           label="Password"
           name="password"
-          type="password"
           autoComplete="current-password"
           placeholder="Your password"
           value={password}
@@ -71,7 +68,7 @@ export default function Login() {
           required
         />
         <div className="text-right">
-          <Link to="/forgot-password" className="text-sm font-medium text-brand-400 hover:text-brand-300">
+          <Link to="/forgot-password" className="text-sm font-semibold text-brand-600 hover:text-brand-700 hover:underline dark:text-brand-300 dark:hover:text-brand-200">
             Forgot password?
           </Link>
         </div>

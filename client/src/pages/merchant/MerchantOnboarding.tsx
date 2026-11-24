@@ -392,7 +392,7 @@ export default function MerchantOnboarding() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition:hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-2"
+          className="w-full rounded-full bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition:hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-2"
         >
           {loading ? (
             <>

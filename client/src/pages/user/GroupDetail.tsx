@@ -142,7 +142,7 @@ export default function GroupDetail() {
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{detail.group.name}</h1>
           <button
             onClick={() => setShowAdd(true)}
-            className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700"
+            className="flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700"
           >
             <Plus className="h-4 w-4" />
             Add expense
@@ -240,7 +240,7 @@ export default function GroupDetail() {
                                 }).then(() => showToast("Settlement recorded")),
                             })
                           }
-                          className="rounded-lg border border-brand-500/40 px-3 py-1.5 text-xs font-medium text-brand-700 transition hover:bg-brand-500/10 dark:text-brand-300"
+                          className="rounded-full border border-brand-500/40 px-3 py-1.5 text-xs font-medium text-brand-700 transition hover:bg-brand-500/10 dark:text-brand-300"
                         >
                           Mark as paid
                         </button>

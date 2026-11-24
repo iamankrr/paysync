@@ -4,6 +4,7 @@ import { forgotPasswordRequest } from "../../api/account";
 import { getErrorMessage } from "../../api/client";
 import { AuthLayout } from "../../components/layout/AuthLayout";
 import { Button } from "../../components/ui/Button";
+import { ErrorBanner } from "../../components/ui/ErrorBanner";
 import { Input } from "../../components/ui/Input";
 
 export default function ForgotPassword() {
@@ -33,19 +34,21 @@ export default function ForgotPassword() {
       title="Forgot your password?"
       subtitle="Enter your email and we'll send you a reset link."
       footer={
-        <Link to="/login" className="font-medium text-brand-400 hover:text-brand-300">
+        <Link to="/login" className="font-semibold text-brand-600 hover:text-brand-700 hover:underline dark:text-brand-300 dark:hover:text-brand-200">
           Back to log in
         </Link>
       }
     >
       {done ? (
         <div className="space-y-4">
-          <div className="rounded-lg border border-brand-400/30 bg-brand-500/10 px-3 py-3 text-sm text-brand-200">{done.message}</div>
+          <div className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-navy dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-200">
+            {done.message}
+          </div>
           {devPath && (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-3 text-sm text-amber-200">
+            <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
               <p className="font-semibold">Development mode</p>
               <p className="mt-1">Email sending is not configured yet, so the reset link is shown here:</p>
-              <Link to={devPath} className="mt-2 inline-block font-semibold text-brand-300 underline">
+              <Link to={devPath} className="mt-2 inline-block font-semibold text-brand-700 underline dark:text-brand-300">
                 Open reset link
               </Link>
             </div>
@@ -53,9 +56,7 @@ export default function ForgotPassword() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</div>
-          )}
+          <ErrorBanner message={error} />
           <Input
             label="Email"
             name="email"

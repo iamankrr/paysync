@@ -3,7 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { getErrorMessage } from "../../api/client";
 import { AuthLayout } from "../../components/layout/AuthLayout";
 import { Button } from "../../components/ui/Button";
+import { ErrorBanner } from "../../components/ui/ErrorBanner";
 import { Input } from "../../components/ui/Input";
+import { PasswordInput } from "../../components/ui/PasswordInput";
 import { useAuth } from "../../hooks/useAuth";
 
 export default function Signup() {
@@ -43,18 +45,14 @@ export default function Signup() {
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-medium text-brand-400 hover:text-brand-300">
+          <Link to="/login" className="font-semibold text-brand-600 hover:text-brand-700 hover:underline dark:text-brand-300 dark:hover:text-brand-200">
             Log in
           </Link>
         </>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
-            {error}
-          </div>
-        )}
+        <ErrorBanner message={error} />
         <Input
           label="Full name"
           name="name"
@@ -83,10 +81,9 @@ export default function Signup() {
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
         />
-        <Input
+        <PasswordInput
           label="Password"
           name="password"
-          type="password"
           autoComplete="new-password"
           placeholder="Min 8 characters, letters and numbers"
           value={password}

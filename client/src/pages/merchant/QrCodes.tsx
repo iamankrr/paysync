@@ -70,7 +70,7 @@ export default function QrCodes() {
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">QR Codes</h1>
-          <button disabled className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white flex items-center gap-2">
+          <button disabled className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white flex items-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" /> Creating...
           </button>
         </div>
@@ -87,7 +87,7 @@ export default function QrCodes() {
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 flex items-center gap-2"
+          className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 flex items-center gap-2"
         >
           <Plus className="h-4 w-4" /> Create QR Code
         </button>
@@ -107,7 +107,7 @@ export default function QrCodes() {
             <p className="mt-1 text-slate-500 dark:text-slate-400">Create your first QR code to start accepting payments</p>
             <button
               onClick={() => setShowModal(true)}
-              className="mt-4 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+              className="mt-4 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
             >
               Create QR Code
             </button>
@@ -243,7 +243,7 @@ export default function QrCodes() {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="flex-1 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                  className="flex-1 rounded-full bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
                   {creating ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : "Create QR Code"}
                 </button>
