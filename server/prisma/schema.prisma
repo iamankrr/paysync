@@ -103,6 +103,9 @@ model User {
   settlementsPaid       Settlement[]   @relation("SettlementFrom")
   settlementsReceived   Settlement[]   @relation("SettlementTo")
   merchantProfile       MerchantProfile?
+  paymentRequestsMade     PaymentRequest[] @relation("RequestsMade")
+  paymentRequestsReceived PaymentRequest[] @relation("RequestsReceived")
+
 
   @@map("users")
 }
@@ -145,6 +148,8 @@ model Transaction {
   @@unique([initiatedById, idempotencyKey])
   @@index([senderWalletId, createdAt])
   @@index([receiverWalletId, createdAt])
+  paymentRequest PaymentRequest?
+
   @@map("transactions")
 }
 
@@ -442,4 +447,32 @@ model MerchantSettlement {
 
   @@index([merchantId, createdAt])
   @@map("merchant_settlements")
+}
+
+enum PaymentRequestStatus {
+  PENDING
+  PAID
+  DECLINED
+  CANCELLED
+}
+
+model PaymentRequest {
+  id            String               @id @default(uuid())
+  requesterId   String
+  payerId       String
+  amount        Decimal              @db.Decimal(14, 2)
+  note          String?
+  status        PaymentRequestStatus @default(PENDING)
+  transactionId String?              @unique
+  respondedAt   DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  requester   User         @relation("RequestsMade", fields: [requesterId], references: [id])
+  payer       User         @relation("RequestsReceived", fields: [payerId], references: [id])
+  transaction Transaction? @relation(fields: [transactionId], references: [id])
+
+  @@index([payerId, status, createdAt])
+  @@index([requesterId, status, createdAt])
+  @@map("payment_requests")
 }
