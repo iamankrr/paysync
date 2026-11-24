@@ -1,2 +1,33 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* PaySync design tokens: same blue and navy as the landing page */
+@theme {
+  --color-navy: #003087;
+
+  /* brand = landing page blue (400 sky, 600 action blue, 800 navy) */
+  --color-brand-50: #eef8fe;
+  --color-brand-100: #d9f0fc;
+  --color-brand-200: #b3e2f8;
+  --color-brand-300: #85d3f5;
+  --color-brand-400: #5cc8f5;
+  --color-brand-500: #2e94ea;
+  --color-brand-600: #0070e0;
+  --color-brand-700: #0058b8;
+  --color-brand-800: #003087;
+  --color-brand-900: #00205f;
+  --color-brand-950: #001440;
+
+  /* slate retinted toward blue: every existing slate-* class picks this up */
+  --color-slate-50: #f5fafd;
+  --color-slate-100: #ebf3f9;
+  --color-slate-200: #dce8f2;
+  --color-slate-300: #c4d5e5;
+  --color-slate-400: #8ea3bc;
+  --color-slate-500: #61758f;
+  --color-slate-600: #475b78;
+  --color-slate-700: #324868;
+  --color-slate-800: #14254a;
+  --color-slate-900: #0b1736;
+  --color-slate-950: #060f26;
+}

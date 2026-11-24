@@ -1,5 +1,5 @@
 import { Copy } from "lucide-react";
-import RequestsPanel from "../../components/requests/RequestsPanel";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
 
@@ -62,7 +62,13 @@ export default function ReceiveMoney() {
         </p>
       </div>
 
-      <RequestsPanel />
+      <Link
+        to="/requests"
+        className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 text-sm font-semibold text-navy shadow-sm transition hover:border-brand-400 dark:border-slate-800 dark:bg-slate-900 dark:text-brand-300"
+      >
+        Payment Requests: request money or approve pending ones
+        <span aria-hidden="true">&rarr;</span>
+      </Link>
     </div>
   );
 }

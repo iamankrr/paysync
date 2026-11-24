@@ -11,7 +11,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={onClose} aria-hidden="true" />
+        <div className="fixed inset-0 z-30 bg-slate-950/50 lg:hidden" onClick={onClose} aria-hidden="true" />
       )}
 
       <aside
@@ -21,10 +21,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       >
         <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5 dark:border-slate-800">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500">
-              <Wallet className="h-5 w-5 text-slate-950" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy">
+              <Wallet className="h-5 w-5 text-brand-400" />
             </div>
-            <span className="text-lg font-bold text-slate-900 dark:text-white">PaySync</span>
+            <span className="text-xl font-bold tracking-tight text-navy dark:text-white">PaySync</span>
           </div>
           <button
             onClick={onClose}
@@ -42,10 +42,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               to={path}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                   isActive
-                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                    ? "bg-brand-100 text-navy dark:bg-brand-500/15 dark:text-brand-300"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-navy dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                 }`
               }
             >

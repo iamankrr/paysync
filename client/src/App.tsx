@@ -28,6 +28,7 @@ import UserManagement from "./pages/admin/UserManagement";
 import MerchantManagement from "./pages/admin/MerchantManagement";
 import TransactionMonitor from "./pages/admin/TransactionMonitor";
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
+import PaymentRequests from "./pages/user/PaymentRequests";
 import InfoPage from "./pages/public/InfoPage";
 
 // Jin pages ka asli kaam ho chuka hai, unko ComingSoon se alag rakhte hain
@@ -35,7 +36,7 @@ const implemented = new Set([
   "/dashboard",
   "/wallet",
   "/send",
-  "/receive",
+  "/receive", "/requests",
   "/transactions",
   "/expenses",
   "/split",
@@ -68,6 +69,7 @@ function App() {
           <Route path="/wallet" element={<Wallet />} />
           <Route path="/send" element={<SendMoney />} />
           <Route path="/receive" element={<ReceiveMoney />} />
+          <Route path="/requests" element={<PaymentRequests />} />
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/expenses" element={<Expenses />} />
           <Route path="/split" element={<Navigate to="/groups" replace />} />
