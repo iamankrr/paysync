@@ -1,4 +1,5 @@
 import { Copy } from "lucide-react";
+import RequestsPanel from "../../components/requests/RequestsPanel";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
 
@@ -21,11 +22,11 @@ export default function ReceiveMoney() {
   ];
 
   return (
-    <div className="mx-auto max-w-lg space-y-6">
+    <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Receive Money</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Share these details. Anyone on PaySync can send you money using either one.
+          Share these details, or send a payment request. Anyone on PaySync can pay you using either one.
         </p>
       </div>
 
@@ -60,6 +61,8 @@ export default function ReceiveMoney() {
           Demo app. All payments are simulated.
         </p>
       </div>
+
+      <RequestsPanel />
     </div>
   );
 }
