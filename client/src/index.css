@@ -31,3 +31,10 @@
   --color-slate-900: #0b1736;
   --color-slate-950: #060f26;
 }
+
+/* PaySync: aligned numbers */
+@layer base {
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+}

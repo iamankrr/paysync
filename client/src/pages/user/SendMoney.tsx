@@ -109,7 +109,7 @@ export default function SendMoney() {
       <div>
         <h1 className="text-2xl font-bold text-navy dark:text-white">Send Money</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Send simulated money to another PaySync user.
+          Send demo money to another PaySync user.
           {balance !== null && <span className="ml-2">Available: {formatCurrency(balance)}</span>}
         </p>
       </div>

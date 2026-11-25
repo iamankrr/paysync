@@ -69,7 +69,7 @@ export function WithdrawCard({ banks, balance, onDone }: Props) {
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <h2 className="text-base font-semibold text-navy dark:text-white">Withdraw to bank</h2>
       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Simulated payout. No real bank transfer happens.
+        Demo payout. No real bank transfer happens.
       </p>
 
       {banks.length === 0 ? (

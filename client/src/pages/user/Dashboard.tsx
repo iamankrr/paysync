@@ -1,11 +1,12 @@
 import {
   AlertTriangle,
-  ArrowLeftRight,
   CreditCard,
   HandCoins,
   PiggyBank,
   Plus,
+  Receipt,
   Send,
+  Sparkles,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
@@ -13,24 +14,28 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getErrorMessage } from "../../api/client";
 import { listRequestsApi } from "../../api/requests";
-import { getBudgetStatusRequest } from "../../api/budgets";
+import { getBudgetStatusRequest, setBudgetRequest } from "../../api/budgets";
 import { getSummaryRequest } from "../../api/expenses";
 import { getTransactionsRequest, getWalletRequest } from "../../api/wallet";
+import { BudgetCard } from "../../components/dashboard/BudgetCard";
+import { CategoryBreakdown } from "../../components/dashboard/CategoryBreakdown";
 import { ErrorBanner } from "../../components/ui/ErrorBanner";
 import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { StatCard } from "../../components/ui/StatCard";
 import { TransactionRow } from "../../components/ui/TransactionRow";
 import { useAuth } from "../../hooks/useAuth";
+import { useToast } from "../../hooks/useToast";
 import type { BudgetStatus } from "../../types/analytics";
 import type { MonthlySummary } from "../../types/expense";
 import type { TransactionItem } from "../../types/wallet";
 import { formatCurrency, formatMonth } from "../../utils/format";
 
+// Wallet card already has Send / Request / Add money, so these are the other things people do
 const quickActions = [
-  { label: "Send Money", path: "/send", icon: Send },
-  { label: "Add Money", path: "/wallet", icon: Plus },
-  { label: "Add Expense", path: "/expenses", icon: CreditCard },
-  { label: "Transactions", path: "/transactions", icon: ArrowLeftRight },
+  { label: "Split Bill", hint: "Share with friends", path: "/split", icon: Receipt },
+  { label: "Set Budget", hint: "Monthly limits", path: "/budget", icon: PiggyBank },
+  { label: "Add Expense", hint: "Log what you spent", path: "/expenses", icon: CreditCard },
+  { label: "AI Assistant", hint: "Ask about your money", path: "/ai-assistant", icon: Sparkles },
 ];
 
 const cardClass =
@@ -38,6 +43,7 @@ const cardClass =
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const { showToast } = useToast();
   const firstName = user?.name.split(" ")[0] ?? "";
 
   const [balance, setBalance] = useState<string | null>(null);
@@ -78,9 +84,14 @@ export default function Dashboard() {
   }, []);
 
   const monthNote = summary ? formatMonth(summary.month) : "This month";
-  const overall = budgets?.budgets.find((b) => b.category === "ALL");
-  const overallRemaining = overall ? Number(overall.remaining) : null;
+  const overall = budgets?.budgets.find((b) => b.category === "ALL") ?? null;
   const alerts = budgets?.alerts ?? [];
+
+  async function handleSetBudget(amount: number) {
+    await setBudgetRequest("ALL", amount);
+    setBudgets(await getBudgetStatusRequest().catch(() => null));
+    showToast(`Monthly budget set to ${formatCurrency(amount)}`);
+  }
 
   return (
     <div className="space-y-6">
@@ -102,7 +113,7 @@ export default function Dashboard() {
           <p className="relative mt-2 truncate text-4xl font-bold tracking-tight sm:text-5xl">
             {loading ? "—" : formatCurrency(balance ?? 0)}
           </p>
-          <p className="relative mt-1 text-xs text-white/70">Simulated money, available to send</p>
+          <p className="relative mt-1 text-xs text-white/70">Demo balance · available to send</p>
           <div className="relative mt-6 flex flex-wrap gap-3">
             <Link
               to="/send"
@@ -162,19 +173,12 @@ export default function Dashboard() {
           icon={TrendingDown}
           accent="brand"
         />
-        <StatCard
-          title="Budget Left"
-          value={loading || overallRemaining === null ? "—" : formatCurrency(overallRemaining)}
-          note={
-            overall
-              ? overallRemaining !== null && overallRemaining < 0
-                ? "Over your monthly budget"
-                : `of ${formatCurrency(overall.limit)} monthly budget`
-              : "No overall budget set yet"
-          }
-          action={overall ? undefined : { label: "Set a budget", to: "/budget" }}
-          icon={PiggyBank}
-          accent="brand"
+        <BudgetCard
+          loading={loading}
+          budget={overall}
+          net={summary?.net ?? "0"}
+          month={summary?.month ?? ""}
+          onSetBudget={handleSetBudget}
         />
       </div>
 
@@ -206,21 +210,28 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className={cardClass}>
-        <h2 className="text-base font-bold text-navy dark:text-white">More shortcuts</h2>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {quickActions.map(({ label, path, icon: Icon }) => (
-            <Link
-              key={path}
-              to={path}
-              className="group flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-center text-sm font-semibold text-navy transition duration-200 hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-[0_8px_24px_rgba(0,112,224,0.12)] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-400/60"
-            >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-100 text-navy transition group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-500/15 dark:text-brand-300">
-                <Icon className="h-5 w-5" />
-              </span>
-              {label}
-            </Link>
-          ))}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <CategoryBreakdown loading={loading} items={summary?.expenseByCategory ?? []} monthLabel={monthNote} />
+
+        <div className={`${cardClass} flex flex-col`}>
+          <h2 className="text-base font-bold text-navy dark:text-white">More shortcuts</h2>
+          <div className="mt-4 grid flex-1 auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
+            {quickActions.map(({ label, hint, path, icon: Icon }) => (
+              <Link
+                key={path}
+                to={path}
+                className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-[0_8px_24px_rgba(0,112,224,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand-400/60"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-navy transition group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-500/15 dark:text-brand-300">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-navy dark:text-slate-100">{label}</span>
+                  <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{hint}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
 

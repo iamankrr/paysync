@@ -88,7 +88,7 @@ export default function Wallet() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-navy dark:text-white">My Wallet</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Add simulated money, withdraw to a linked bank and see your latest activity.
+          Add demo money, withdraw to a linked bank and see your latest activity.
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export default function Wallet() {
       <div className="rounded-2xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-800 p-6 shadow-[0_4px_24px_rgba(0,112,224,0.25)]">
         <p className="text-sm text-brand-100">Available balance</p>
         <p className="mt-2 text-4xl font-bold text-white">{loading ? "—" : formatCurrency(wallet?.balance ?? 0)}</p>
-        <p className="mt-3 text-xs text-brand-200">Simulated money. No real bank or UPI transfer happens in PaySync.</p>
+        <p className="mt-3 text-xs text-brand-200">Demo balance. No real bank or UPI transfer happens in PaySync.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
