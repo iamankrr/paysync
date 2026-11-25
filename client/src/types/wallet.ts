@@ -5,7 +5,7 @@ export interface WalletInfo {
   updatedAt: string;
 }
 
-export type TransactionType = "TOPUP" | "TRANSFER" | "REFUND";
+export type TransactionType = "TOPUP" | "TRANSFER" | "REFUND" | "WITHDRAWAL";
 export type TransactionStatus = "PENDING" | "COMPLETED" | "FAILED";
 
 export interface TransactionItem {

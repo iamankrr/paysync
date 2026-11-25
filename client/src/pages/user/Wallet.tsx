@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { listBanksRequest } from "../../api/banking";
 import { getErrorMessage } from "../../api/client";
 import { getTransactionsRequest, getWalletRequest, topupRequest } from "../../api/wallet";
 import { Button } from "../../components/ui/Button";
 import { ErrorBanner } from "../../components/ui/ErrorBanner";
 import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { TransactionRow } from "../../components/ui/TransactionRow";
+import { LinkedBanks } from "../../components/wallet/LinkedBanks";
+import { WithdrawCard } from "../../components/wallet/WithdrawCard";
 import { useToast } from "../../hooks/useToast";
+import type { BankAccount } from "../../types/banking";
 import type { TransactionItem, WalletInfo } from "../../types/wallet";
 import { formatCurrency } from "../../utils/format";
 import { validateAmount } from "../../utils/validation";
@@ -20,6 +24,7 @@ export default function Wallet() {
   const [recent, setRecent] = useState<TransactionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [banks, setBanks] = useState<BankAccount[]>([]);
   const [amount, setAmount] = useState("");
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -28,12 +33,14 @@ export default function Wallet() {
 
   const load = useCallback(async () => {
     try {
-      const [w, t] = await Promise.all([
+      const [w, t, b] = await Promise.all([
         getWalletRequest(),
         getTransactionsRequest({ page: 1, limit: 5 }),
+        listBanksRequest(),
       ]);
       setWallet(w);
       setRecent(t.items);
+      setBanks(b);
       setLoadError("");
     } catch (err) {
       setLoadError(getErrorMessage(err));
@@ -81,7 +88,7 @@ export default function Wallet() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-navy dark:text-white">My Wallet</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Add simulated money and see your latest activity.
+          Add simulated money, withdraw to a linked bank and see your latest activity.
         </p>
       </div>
 
@@ -158,6 +165,10 @@ export default function Wallet() {
             )}
           </div>
         </div>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <WithdrawCard banks={banks} balance={wallet?.balance ?? "0"} onDone={() => void load()} />
+        <LinkedBanks banks={banks} onChanged={() => void load()} />
       </div>
     </div>
   );

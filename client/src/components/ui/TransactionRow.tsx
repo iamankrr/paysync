@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, PlusCircle, type LucideIcon } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Landmark, PlusCircle, type LucideIcon } from "lucide-react";
 import type { TransactionItem } from "../../types/wallet";
 import { formatCurrency, formatDateTime } from "../../utils/format";
 
@@ -6,6 +6,9 @@ function describe(txn: TransactionItem): { title: string; icon: LucideIcon } {
   const isCredit = txn.direction === "CREDIT";
   if (txn.type === "TOPUP") {
     return { title: "Added to wallet", icon: PlusCircle };
+  }
+  if (txn.type === "WITHDRAWAL") {
+    return { title: txn.note?.startsWith("Withdrawal to") ? txn.note : "Withdrawal to bank", icon: Landmark };
   }
   if (txn.type === "REFUND") {
     return {
@@ -37,7 +40,7 @@ export function TransactionRow({ txn }: { txn: TransactionItem }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{title}</p>
         <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-          {txn.note ? `${txn.note} · ` : ""}
+          {txn.note && txn.type !== "WITHDRAWAL" ? `${txn.note} · ` : ""}
           {formatDateTime(txn.createdAt)}
         </p>
       </div>
