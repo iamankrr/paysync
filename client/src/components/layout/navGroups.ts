@@ -22,6 +22,8 @@ export interface NavLinkItem {
   path: string;
   icon: LucideIcon;
   hint?: string;
+  /** Heading shown above this item inside the "More" dropdown */
+  section?: string;
 }
 
 export interface NavGroup {
@@ -90,4 +92,21 @@ export function isPathActive(pathname: string, path: string): boolean {
 export function isGroupActive(pathname: string, g: NavGroup): boolean {
   if (g.path) return isPathActive(pathname, g.path);
   return (g.items ?? []).some((i) => isPathActive(pathname, i.path));
+}
+
+// Desktop bar: the five everyday tabs, everything else under "More" so no feature is lost
+export function desktopTabs(role: string | undefined): NavGroup[] {
+  const groups = visibleGroups(role);
+  const find = (label: string) => groups.find((g) => g.label === label);
+  const send = find("Send & Request");
+  const more: NavLinkItem[] = ["Money Manager", "Business", "Admin"].flatMap((label) =>
+    (find(label)?.items ?? []).map((item) => ({ ...item, section: label })),
+  );
+  const tabs: NavGroup[] = [{ label: "Home", path: "/dashboard" }];
+  if (send) tabs.push({ ...send, label: "Send and Request" });
+  tabs.push({ label: "Payment Methods", path: "/wallet" });
+  tabs.push({ label: "Activity", path: "/transactions" });
+  tabs.push({ label: "Help", path: "/info/faq" });
+  tabs.push({ label: "More", items: more });
+  return tabs;
 }

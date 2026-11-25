@@ -1,9 +1,9 @@
 import { ChevronDown, LogOut, Menu, Moon, Settings, Sun, Wallet } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { useTheme } from "../../hooks/useTheme";
-import { isGroupActive, isPathActive, visibleGroups } from "./navGroups";
+import { desktopTabs, isGroupActive, isPathActive } from "./navGroups";
 import { NotificationBell } from "./NotificationBell";
 
 interface NavbarProps {
@@ -11,15 +11,17 @@ interface NavbarProps {
 }
 
 const tab =
-  "relative flex h-16 items-center gap-1 whitespace-nowrap px-3 text-sm font-semibold transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors";
-const tabIdle = "text-slate-600 after:bg-transparent hover:text-navy dark:text-slate-300 dark:hover:text-white";
-const tabActive = "text-navy after:bg-brand-600 dark:text-white dark:after:bg-brand-400";
+  "flex h-10 items-center gap-1 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+const tabIdle = "text-white/85 hover:bg-white/10 hover:text-white";
+const tabActive = "bg-white/20 text-white";
+const iconBtn =
+  "rounded-full p-2 text-white/90 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white";
 
 export function Navbar({ onMenuClick }: NavbarProps) {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
-  const groups = visibleGroups(user?.role);
+  const tabs = desktopTabs(user?.role);
   const initial = user?.name?.charAt(0).toUpperCase() ?? "?";
 
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -49,26 +51,22 @@ export function Navbar({ onMenuClick }: NavbarProps) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+    <header className="sticky top-0 z-30 bg-[#142C8E] text-white dark:bg-[#0A1A5C]">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-1">
-          <button
-            onClick={onMenuClick}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
-            aria-label="Open menu"
-          >
+          <button onClick={onMenuClick} className={`${iconBtn} lg:hidden`} aria-label="Open menu">
             <Menu className="h-5 w-5" />
           </button>
 
           <Link to="/dashboard" className="flex items-center gap-2 lg:mr-6" aria-label="PaySync home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy">
-              <Wallet className="h-5 w-5 text-brand-400" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
+              <Wallet className="h-5 w-5 text-white" />
             </span>
-            <span className="text-lg font-bold tracking-tight text-navy dark:text-white">PaySync</span>
+            <span className="text-lg font-bold tracking-tight">PaySync</span>
           </Link>
 
-          <nav ref={navRef} className="hidden items-center lg:flex" aria-label="Main">
-            {groups.map((g) =>
+          <nav ref={navRef} className="hidden items-center gap-1 lg:flex" aria-label="Main">
+            {tabs.map((g) =>
               g.path ? (
                 <NavLink
                   key={g.label}
@@ -101,30 +99,34 @@ export function Navbar({ onMenuClick }: NavbarProps) {
                   </button>
 
                   {openMenu === g.label && (
-                    <div className="absolute left-0 top-full z-40 w-80 pt-0" role="menu">
-                      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_12px_40px_rgba(0,48,135,0.16)] dark:border-slate-700 dark:bg-slate-900">
-                        {g.items?.map(({ label, path, icon: Icon, hint }) => (
-                          <NavLink
-                            key={path}
-                            to={path}
-                            role="menuitem"
-                            onClick={() => setOpenMenu(null)}
-                            className={({ isActive }) =>
-                              `flex items-center gap-3 rounded-xl px-3 py-2.5 transition ${
-                                isActive
-                                  ? "bg-brand-100 dark:bg-brand-500/15"
-                                  : "hover:bg-slate-50 dark:hover:bg-slate-800"
-                              }`
-                            }
-                          >
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-navy dark:bg-brand-500/15 dark:text-brand-300">
-                              <Icon className="h-[18px] w-[18px]" />
-                            </span>
-                            <span className="min-w-0">
-                              <span className="block text-sm font-semibold text-slate-900 dark:text-white">{label}</span>
-                              {hint && <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{hint}</span>}
-                            </span>
-                          </NavLink>
+                    <div className="absolute left-0 top-full z-40 w-80 pt-1" role="menu">
+                      <div className="max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 text-slate-900 shadow-[0_12px_40px_rgba(0,48,135,0.2)] dark:border-slate-700 dark:bg-slate-900 dark:text-white">
+                        {g.items?.map(({ label, path, icon: Icon, hint, section }, i, arr) => (
+                          <Fragment key={path}>
+                            {section && section !== arr[i - 1]?.section && (
+                              <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                {section}
+                              </p>
+                            )}
+                            <NavLink
+                              to={path}
+                              role="menuitem"
+                              onClick={() => setOpenMenu(null)}
+                              className={({ isActive }) =>
+                                `flex items-center gap-3 rounded-xl px-3 py-2.5 transition ${
+                                  isActive ? "bg-brand-100 dark:bg-brand-500/15" : "hover:bg-slate-50 dark:hover:bg-slate-800"
+                                }`
+                              }
+                            >
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-100 text-navy dark:bg-brand-500/15 dark:text-brand-300">
+                                <Icon className="h-[18px] w-[18px]" />
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block text-sm font-semibold">{label}</span>
+                                {hint && <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{hint}</span>}
+                              </span>
+                            </NavLink>
+                          </Fragment>
                         ))}
                       </div>
                     </div>
@@ -137,25 +139,21 @@ export function Navbar({ onMenuClick }: NavbarProps) {
 
         <div className="flex items-center gap-1 sm:gap-2">
           <NotificationBell />
-          <button
-            onClick={toggleTheme}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-            aria-label="Toggle theme"
-          >
+          <button onClick={toggleTheme} className={iconBtn} aria-label="Toggle theme">
             {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
 
           <div ref={accountRef} className="relative">
             <button
               onClick={() => setAccountOpen((o) => !o)}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-sm font-bold text-white ring-2 ring-brand-400/60 transition hover:ring-brand-400"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-bold text-[#142C8E] ring-2 ring-white/40 transition hover:ring-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               aria-label="Account menu"
               aria-expanded={accountOpen}
             >
               {initial}
             </button>
             {accountOpen && (
-              <div className="absolute right-0 top-full z-40 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_12px_40px_rgba(0,48,135,0.16)] dark:border-slate-700 dark:bg-slate-900">
+              <div className="absolute right-0 top-full z-40 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-[0_12px_40px_rgba(0,48,135,0.2)] dark:border-slate-700 dark:bg-slate-900 dark:text-white">
                 <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
                   <p className="truncate text-sm font-bold text-navy dark:text-white">{user?.name}</p>
                   <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user?.email}</p>
@@ -183,9 +181,8 @@ export function Navbar({ onMenuClick }: NavbarProps) {
 
           <button
             onClick={logout}
-            className="hidden items-center gap-2 whitespace-nowrap rounded-full border-2 border-navy px-4 py-1.5 text-sm font-semibold text-navy transition hover:bg-brand-50 dark:border-brand-400 dark:text-brand-300 dark:hover:bg-brand-500/10 xl:flex"
+            className="ml-1 hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold uppercase tracking-wide text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white lg:block"
           >
-            <LogOut className="h-4 w-4" />
             Log out
           </button>
         </div>
