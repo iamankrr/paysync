@@ -4,6 +4,8 @@ import { KebabMenu } from "./KebabMenu";
 
 export interface Contact {
   name: string;
+  /** Email used to prefill the Send Money form */
+  identifier: string;
 }
 
 interface Props {
@@ -39,7 +41,7 @@ export function SendAgain({ loading, contacts }: Props) {
       ) : (
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-5">
           {contacts.map((c) => (
-            <Link key={c.name} to="/send" className="flex w-16 flex-col items-center gap-2 text-center" title={`Send money to ${c.name}`}>
+            <Link key={c.identifier} to={`/send?to=${encodeURIComponent(c.identifier)}`} className="flex w-16 flex-col items-center gap-2 text-center" title={`Send money to ${c.name}`}>
               <span className={`${circle} bg-brand-100 text-navy hover:bg-brand-200 dark:bg-brand-500/20 dark:text-brand-200`}>
                 {c.name.charAt(0).toUpperCase()}
               </span>

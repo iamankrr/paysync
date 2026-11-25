@@ -41,3 +41,13 @@ export async function getTransactionsRequest(params: {
   const res = await api.get<{ data: TransactionPage }>("/wallet/transactions", { params });
   return res.data.data;
 }
+
+export interface RecentContact {
+  name: string;
+  identifier: string;
+}
+
+export async function getRecentContactsRequest(): Promise<RecentContact[]> {
+  const res = await api.get<{ data: { contacts: RecentContact[] } }>("/wallet/recent-contacts");
+  return res.data.data.contacts;
+}

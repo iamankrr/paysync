@@ -6,7 +6,7 @@ import { getBudgetStatusRequest, setBudgetRequest } from "../../api/budgets";
 import { getErrorMessage } from "../../api/client";
 import { getSummaryRequest } from "../../api/expenses";
 import { listRequestsApi } from "../../api/requests";
-import { getTransactionsRequest, getWalletRequest } from "../../api/wallet";
+import { getRecentContactsRequest, getTransactionsRequest, getWalletRequest } from "../../api/wallet";
 import { ActionCard } from "../../components/dashboard/ActionCard";
 import { AlertBanner } from "../../components/dashboard/AlertBanner";
 import { BanksAndCards } from "../../components/dashboard/BanksAndCards";
@@ -60,6 +60,7 @@ export default function Dashboard() {
   const [budgets, setBudgets] = useState<BudgetStatus | null>(null);
   const [txns, setTxns] = useState<TransactionItem[]>([]);
   const [banks, setBanks] = useState<BankAccount[] | null>(null);
+  const [contacts, setContacts] = useState<Contact[]>([]);
   const [pendingIncoming, setPendingIncoming] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -74,8 +75,9 @@ export default function Dashboard() {
       getBudgetStatusRequest().catch(() => null),
       listRequestsApi("incoming").catch(() => null),
       listBanksRequest().catch(() => null),
+      getRecentContactsRequest().catch(() => []),
     ])
-      .then(([wallet, t, sum, bud, reqs, bank]) => {
+      .then(([wallet, t, sum, bud, reqs, bank, people]) => {
         if (cancelled) return;
         setBalance(wallet.balance);
         setTxns(t.items);
@@ -83,6 +85,7 @@ export default function Dashboard() {
         setBudgets(bud);
         setPendingIncoming(reqs?.pendingIncoming ?? 0);
         setBanks(bank);
+        setContacts(people);
       })
       .catch((err) => {
         if (!cancelled) setError(getErrorMessage(err));
@@ -102,14 +105,6 @@ export default function Dashboard() {
     await setBudgetRequest("ALL", amount);
     setBudgets(await getBudgetStatusRequest().catch(() => null));
     showToast(`Monthly budget set to ${formatCurrency(amount)}`);
-  }
-
-  // People you paid recently, newest first, no repeats
-  const contacts: Contact[] = [];
-  for (const t of txns) {
-    if (t.type !== "TRANSFER" || t.direction !== "DEBIT" || !t.counterparty) continue;
-    if (!contacts.some((c) => c.name === t.counterparty)) contacts.push({ name: t.counterparty });
-    if (contacts.length === 5) break;
   }
 
   const hasPhone = Boolean(user?.phone);

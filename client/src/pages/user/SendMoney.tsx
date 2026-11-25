@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { getErrorMessage } from "../../api/client";
 import { getWalletRequest, lookupRecipientRequest, sendMoneyRequest } from "../../api/wallet";
 import { Button } from "../../components/ui/Button";
@@ -14,9 +15,14 @@ const PHONE_RE = /^[6-9]\d{9}$/;
 
 export default function SendMoney() {
   const { showToast } = useToast();
+  const [params] = useSearchParams();
   const [balance, setBalance] = useState<number | null>(null);
   const [step, setStep] = useState<Step>("form");
-  const [to, setTo] = useState("");
+  // Prefill from "Send again" links (?to=email). Only a valid email or mobile number is accepted.
+  const [to, setTo] = useState(() => {
+    const q = (params.get("to") ?? "").trim();
+    return EMAIL_RE.test(q) || PHONE_RE.test(q) ? q : "";
+  });
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [receiverName, setReceiverName] = useState("");

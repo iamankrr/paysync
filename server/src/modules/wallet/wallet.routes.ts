@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authenticate } from "../../middleware/auth";
 import { validate } from "../../middleware/validate";
+import { recentContacts } from "./contacts.controller";
 import { getTransactions } from "./history.controller";
 import { lookupRecipient, send } from "./transfer.controller";
 import { sendSchema } from "./transfer.schema";
@@ -16,5 +17,7 @@ router.post("/topup", validate(topupSchema), topup);
 router.post("/send", validate(sendSchema), send);
 router.get("/recipient", lookupRecipient);
 router.get("/transactions", getTransactions);
+
+router.get("/recent-contacts", recentContacts);
 
 export default router;
