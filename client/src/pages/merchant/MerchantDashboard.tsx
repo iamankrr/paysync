@@ -5,7 +5,7 @@ import { getMyMerchantProfile, getMerchantStats } from "../../api/merchant";
 import { getErrorMessage } from "../../api/client";
 import { formatCurrency } from "../../utils/format";
 
-const cardClass = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
+const cardClass = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900";
 
 export default function MerchantDashboard() {
   const navigate = useNavigate();
@@ -76,7 +76,7 @@ export default function MerchantDashboard() {
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-navy-900 dark:text-white">Merchant Dashboard</h1>
+            <h1 className="text-2xl font-bold text-navy dark:text-white">Merchant Dashboard</h1>
             <p className="mt-1 text-slate-600 dark:text-slate-400">Loading...</p>
           </div>
         </div>
@@ -84,10 +84,10 @@ export default function MerchantDashboard() {
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900 animate-pulse"
+              className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 animate-pulse"
             >
-              <div className="h-4 bg-slate-200 rounded w-3/4 dark:bg-zinc-700" />
-              <div className="mt-4 h-8 bg-slate-200 rounded w-1/2 dark:bg-zinc-700" />
+              <div className="h-4 bg-slate-200 rounded w-3/4 dark:bg-slate-700" />
+              <div className="mt-4 h-8 bg-slate-200 rounded w-1/2 dark:bg-slate-700" />
             </div>
           ))}
         </div>
@@ -109,7 +109,7 @@ export default function MerchantDashboard() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-navy-900 dark:text-white">Merchant Dashboard</h1>
+          <h1 className="text-2xl font-bold text-navy dark:text-white">Merchant Dashboard</h1>
           <p className="mt-1 text-slate-600 dark:text-slate-400">
             Welcome back, {profile?.businessName} <span className="font-medium">({profile?.status})</span>
           </p>
@@ -117,13 +117,13 @@ export default function MerchantDashboard() {
         <div className="flex gap-2">
           <button
             onClick={() => navigate("/merchant/qr-codes/new")}
-            className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 flex items-center gap-2"
+            className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 flex items-center gap-2"
           >
             <Plus className="h-4 w-4" /> Create QR Code
           </button>
           <button
             onClick={() => navigate("/merchant/payment-links/new")}
-            className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 flex items-center gap-2"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 flex items-center gap-2"
           >
             <Plus className="h-4 w-4" /> Create Payment Link
           </button>
@@ -136,7 +136,7 @@ export default function MerchantDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>
-                <p className="mt-1 text-2xl font-bold text-navy-900 dark:text-white">{value}</p>
+                <p className="mt-1 text-2xl font-bold text-navy dark:text-white">{value}</p>
               </div>
               <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${bg}`}>
                 <Icon className={`h-6 w-6 ${fg}`} />
@@ -148,17 +148,17 @@ export default function MerchantDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className={cardClass}>
-          <h2 className="text-lg font-semibold text-navy-900 dark:text-white mb-4">Quick Actions</h2>
+          <h2 className="text-lg font-semibold text-navy dark:text-white mb-4">Quick Actions</h2>
           <div className="space-y-3">
             <button
               onClick={() => navigate("/merchant/qr-codes/new")}
-              className="w-full flex items-center gap-3 rounded-lg border border-slate-200 p-4 hover:bg-slate-50 dark:border-zinc-700 dark:hover:bg-zinc-800 transition"
+              className="w-full flex items-center gap-3 rounded-lg border border-slate-200 p-4 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 transition"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-100 dark:bg-primary-500/15">
-                <QrCode className="h-5 w-5 text-primary-600 dark:text-primary-300" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-500/15">
+                <QrCode className="h-5 w-5 text-brand-600 dark:text-brand-300" />
               </div>
               <div>
-                <p className="font-medium text-navy-900 dark:text-white">Create QR Code</p>
+                <p className="font-medium text-navy dark:text-white">Create QR Code</p>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   Generate a QR code for fixed or variable amount payments
                 </p>
@@ -166,13 +166,13 @@ export default function MerchantDashboard() {
             </button>
             <button
               onClick={() => navigate("/merchant/payment-links/new")}
-              className="w-full flex items-center gap-3 rounded-lg border border-slate-200 p-4 hover:bg-slate-50 dark:border-zinc-700 dark:hover:bg-zinc-800 transition"
+              className="w-full flex items-center gap-3 rounded-lg border border-slate-200 p-4 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 transition"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-100 dark:bg-primary-500/15">
-                <Link2 className="h-5 w-5 text-primary-600 dark:text-primary-300" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-100 dark:bg-brand-500/15">
+                <Link2 className="h-5 w-5 text-brand-600 dark:text-brand-300" />
               </div>
               <div>
-                <p className="font-medium text-navy-900 dark:text-white">Create Payment Link</p>
+                <p className="font-medium text-navy dark:text-white">Create Payment Link</p>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   Send a payment link to customers via email, WhatsApp, or SMS
                 </p>
@@ -180,13 +180,13 @@ export default function MerchantDashboard() {
             </button>
             <button
               onClick={() => navigate("/merchant/settlements")}
-              className="w-full flex items-center gap-3 rounded-lg border border-slate-200 p-4 hover:bg-slate-50 dark:border-zinc-700 dark:hover:bg-zinc-800 transition"
+              className="w-full flex items-center gap-3 rounded-lg border border-slate-200 p-4 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800 transition"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
                 <CreditCard className="h-5 w-5 text-purple-600 dark:text-purple-400" />
               </div>
               <div>
-                <p className="font-medium text-navy-900 dark:text-white">View Settlements</p>
+                <p className="font-medium text-navy dark:text-white">View Settlements</p>
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   Track all your payouts and settlement history
                 </p>
@@ -196,7 +196,7 @@ export default function MerchantDashboard() {
         </div>
 
         <div className={cardClass}>
-          <h2 className="text-lg font-semibold text-navy-900 dark:text-white mb-4">Business Profile</h2>
+          <h2 className="text-lg font-semibold text-navy dark:text-white mb-4">Business Profile</h2>
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
               <span className="text-slate-500 dark:text-slate-400">Status</span>
@@ -214,7 +214,7 @@ export default function MerchantDashboard() {
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500 dark:text-slate-400">Total Volume</span>
-              <span className="font-medium text-navy-900 dark:text-white">{formatCurrency(stats.totalVolume)}</span>
+              <span className="font-medium text-navy dark:text-white">{formatCurrency(stats.totalVolume)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500 dark:text-slate-400">Settled Amount</span>

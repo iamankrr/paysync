@@ -23,7 +23,7 @@ export default function ReceiveMoney() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-navy-900 dark:text-white">Receive Money</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-navy dark:text-white">Receive Money</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Share these details, or send a payment request. Anyone on PaySync can pay you using either one.
         </p>
@@ -37,7 +37,7 @@ export default function ReceiveMoney() {
           {rows.map(({ label, value }) => (
             <div
               key={label}
-              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 dark:border-zinc-800"
+              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 dark:border-slate-800"
             >
               <div className="min-w-0">
                 <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
@@ -46,7 +46,7 @@ export default function ReceiveMoney() {
               {value && (
                 <button
                   onClick={() => copy(value)}
-                  className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-zinc-800"
+                  className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                   aria-label={`Copy ${label}`}
                 >
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
@@ -66,7 +66,7 @@ export default function ReceiveMoney() {
 
       <Link
         to="/requests"
-        className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 text-sm font-semibold text-navy-900 shadow-sm transition hover:border-primary-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-brand-300"
+        className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 text-sm font-semibold text-navy shadow-sm transition hover:border-brand-400 dark:border-slate-800 dark:bg-slate-900 dark:text-brand-300"
       >
         Payment Requests: request money or approve pending ones
         <svg className="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
@@ -77,4 +77,4 @@ export default function ReceiveMoney() {
   );
 }
 
-const cardClass = "rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
+const cardClass = "rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900";

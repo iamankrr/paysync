@@ -12,7 +12,7 @@ import { formatCurrency } from "../../utils/format";
 import { validateAmount } from "../../utils/validation";
 
 const quickAmounts = [500, 1000, 2000, 5000];
-const cardClass = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
+const cardClass = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900";
 
 export default function Wallet() {
   const { showToast } = useToast();
@@ -79,7 +79,7 @@ export default function Wallet() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-navy-900 dark:text-white">My Wallet</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-navy dark:text-white">My Wallet</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Add simulated money and see your latest activity.
         </p>
@@ -88,15 +88,15 @@ export default function Wallet() {
       <ErrorBanner message={loadError} />
 
       {/* Wallet Balance Card */}
-      <div className="rounded-2xl bg-gradient-to-br from-primary-600 via-primary-700 to-primary-800 p-6 shadow-[0_4px_24px_rgba(0,112,224,0.25)]">
-        <p className="text-sm text-primary-100">Available balance</p>
+      <div className="rounded-2xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-800 p-6 shadow-[0_4px_24px_rgba(0,112,224,0.25)]">
+        <p className="text-sm text-brand-100">Available balance</p>
         <p className="mt-2 text-4xl font-bold text-white">{loading ? "—" : formatCurrency(wallet?.balance ?? 0)}</p>
-        <p className="mt-3 text-xs text-primary-200">Simulated money. No real bank or UPI transfer happens in PaySync.</p>
+        <p className="mt-3 text-xs text-brand-200">Simulated money. No real bank or UPI transfer happens in PaySync.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className={cardClass}>
-          <h2 className="text-base font-semibold text-navy-900 dark:text-white">Add money</h2>
+          <h2 className="text-base font-semibold text-navy dark:text-white">Add money</h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">₹1 to ₹50,000 per top-up.</p>
 
           <form onSubmit={handleTopup} className="mt-4 space-y-4">
@@ -107,7 +107,7 @@ export default function Wallet() {
                   key={q}
                   type="button"
                   onClick={() => changeAmount(String(q))}
-                  className="rounded-full border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 transition hover:border-primary-500 hover:bg-primary-50 dark:border-zinc-700 dark:text-slate-300"
+                  className="rounded-full border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700 transition hover:border-brand-500 hover:bg-brand-50 dark:border-slate-700 dark:text-slate-300"
                 >
                   ₹{q.toLocaleString("en-IN")}
                 </button>
@@ -127,7 +127,7 @@ export default function Wallet() {
               value={amount}
               onChange={(e) => changeAmount(e.target.value)}
               required
-              className="w-full rounded-xl border border-slate-300 bg-white py-3.5 px-4 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:placeholder-slate-500 dark:[color-scheme:dark]"
+              className="w-full rounded-xl border border-slate-300 bg-white py-3.5 px-4 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-500 dark:[color-scheme:dark]"
             />
             <Button type="submit" loading={submitting} className="w-full">
               Add money
@@ -137,8 +137,8 @@ export default function Wallet() {
 
         <div className={cardClass}>
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-navy-900 dark:text-white">Recent activity</h2>
-            <Link to="/transactions" className="text-sm font-semibold text-primary-600 hover:text-primary-700 hover:underline dark:text-primary-300 dark:hover:text-primary-200">
+            <h2 className="text-base font-semibold text-navy dark:text-white">Recent activity</h2>
+            <Link to="/transactions" className="text-sm font-semibold text-brand-600 hover:text-brand-700 hover:underline dark:text-brand-300 dark:hover:text-brand-200">
               View all
             </Link>
           </div>
@@ -150,7 +150,7 @@ export default function Wallet() {
                 No activity yet. Add some money to start.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-zinc-800">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {recent.map((t) => (
                   <TransactionRow key={t.id} txn={t} />
                 ))}
