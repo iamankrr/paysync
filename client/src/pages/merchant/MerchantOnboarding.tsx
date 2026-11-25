@@ -103,7 +103,9 @@ export default function MerchantOnboarding() {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    let value = e.target.value;
+    if (name === "pincode" || name === "phone") value = value.replace(/\D/g, "");
     setForm(prev => ({ ...prev, [name]: value }));
     setTouched(prev => ({ ...prev, [name]: true }));
     setError("");
@@ -127,7 +129,7 @@ export default function MerchantOnboarding() {
 
     if (Object.keys(errors).length > 0) {
       setTouched(Object.keys(errors).reduce((acc, k) => ({ ...acc, [k]: true }), {} as Record<string, boolean>));
-      setError("Please fix the errors above");
+      setError("Please fix: " + Object.values(errors).join(". "));
       return;
     }
 
@@ -333,6 +335,30 @@ export default function MerchantOnboarding() {
                 )}
               </div>
             </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Pincode <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                name="pincode"
+                value={form.pincode}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                maxLength={6}
+                className={`w-full rounded-lg border px-3 py-2.5 text-sm text-slate-900 dark:text-white dark:bg-slate-950 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 ${
+                  touched.pincode && validateField("pincode", form.pincode)
+                    ? "border-red-500"
+                    : "border-slate-300 dark:border-slate-700"
+                }`}
+                placeholder="121001"
+              />
+              {touched.pincode && validateField("pincode", form.pincode) && (
+                <p className="mt-1 text-sm text-red-500">{validateField("pincode", form.pincode)}</p>
+              )}
+            </div>
           </div>
         </div>
 
@@ -392,7 +418,7 @@ export default function MerchantOnboarding() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-full bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition:hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-2"
+          className="w-full rounded-full bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-2"
         >
           {loading ? (
             <>
