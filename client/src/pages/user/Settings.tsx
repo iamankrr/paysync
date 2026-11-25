@@ -4,6 +4,7 @@ import { changePasswordRequest, logoutAllRequest, updateProfileRequest } from ".
 import { getErrorMessage } from "../../api/client";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
+import { PasswordInput } from "../../components/ui/PasswordInput";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
 
@@ -139,28 +140,25 @@ export default function Settings() {
       <form onSubmit={savePassword} className={`${card} space-y-4`}>
         <SectionTitle icon={KeyRound} title="Change password" note="Use at least 8 characters with a letter and a number." />
         <ErrorBox message={pwError} />
-        <Input
+        <PasswordInput
           label="Current password"
           name="currentPassword"
-          type="password"
           autoComplete="current-password"
           value={currentPassword}
           onChange={(e) => setCurrentPassword(e.target.value)}
           required
         />
-        <Input
+        <PasswordInput
           label="New password"
           name="newPassword"
-          type="password"
           autoComplete="new-password"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
           required
         />
-        <Input
+        <PasswordInput
           label="Confirm new password"
           name="confirmPassword"
-          type="password"
           autoComplete="new-password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
