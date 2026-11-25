@@ -15,6 +15,7 @@ import merchantRoutes from "./modules/merchant/merchant.routes";
 import adminRoutes from "./modules/admin/admin.routes";
 import requestRoutes from "./modules/requests/requests.routes";
 import notificationRoutes from "./modules/notifications/notifications.routes";
+import bankingRoutes from "./modules/banking/banking.routes";
 
 const app = express();
 
@@ -62,6 +63,7 @@ app.use("/api/merchant", merchantRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/payment-requests", requestRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/banking", bankingRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

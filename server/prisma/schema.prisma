@@ -27,6 +27,7 @@ enum TransactionType {
   TOPUP
   TRANSFER
   REFUND
+  WITHDRAWAL
 }
 
 enum TransactionStatus {
@@ -108,6 +109,8 @@ model User {
   notifications           Notification[]
   passwordResetTokens     PasswordResetToken[]
   tokenVersion            Int                      @default(0)
+  bankAccounts BankAccount[]
+
 
 
 
@@ -518,4 +521,21 @@ model PasswordResetToken {
 
   @@index([userId])
   @@map("password_reset_tokens")
+}
+
+model BankAccount {
+  id          String   @id @default(uuid())
+  userId      String
+  bankName    String
+  holderName  String
+  ifsc        String
+  last4       String
+  fingerprint String
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, fingerprint])
+  @@index([userId, createdAt])
+  @@map("bank_accounts")
 }
