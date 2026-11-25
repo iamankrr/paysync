@@ -1,10 +1,8 @@
-import { AlertTriangle, PiggyBank, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { getErrorMessage } from "../../api/client";
 import { deleteBudgetRequest, getBudgetStatusRequest, setBudgetRequest } from "../../api/budgets";
 import { Button } from "../../components/ui/Button";
 import { ErrorBanner } from "../../components/ui/ErrorBanner";
-import { Input } from "../../components/ui/Input";
 import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { Modal } from "../../components/ui/Modal";
 import { MonthSwitcher } from "../../components/ui/MonthSwitcher";
@@ -16,8 +14,7 @@ import { formatCurrency } from "../../utils/format";
 import { currentMonth } from "../../utils/months";
 import { validateAmount } from "../../utils/validation";
 
-const cardClass =
-  "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900";
+const cardClass = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
 
 const STATUS_STYLE: Record<BudgetStatusName, { bar: string; text: string; label: string }> = {
   OK: { bar: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400", label: "On track" },
@@ -111,7 +108,7 @@ export default function BudgetManager() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Budget Manager</h1>
+          <h1 className="text-2xl font-bold text-navy-900 dark:text-white">Budget Manager</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Set monthly limits. They repeat every month, and you are warned at 80%.
           </p>
@@ -132,7 +129,9 @@ export default function BudgetManager() {
                   : "border-amber-500/40 bg-amber-500/5 text-amber-700 dark:text-amber-300"
               }`}
             >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.34 0L3.34 16.5c-.77 1.333.23 3 2.34 3h13.32c2.106 0 3.213-1.442 2.34-3L14.34 4c-.77-1.333-2.694-1.333-3.34 0z" />
+              </svg>
               <span>{a.message}</span>
             </div>
           ))}
@@ -140,7 +139,7 @@ export default function BudgetManager() {
       )}
 
       <form onSubmit={handleSave} className={`${cardClass} space-y-4`}>
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">Set a budget</h2>
+        <h2 className="text-base font-semibold text-navy-900 dark:text-white">Set a budget</h2>
         <ErrorBanner message={formError} />
         <div className="grid gap-4 sm:grid-cols-3 sm:items-end">
           <Select label="Category" name="budgetCategory" value={category} onChange={(e) => changeCategory(e.target.value)}>
@@ -151,8 +150,11 @@ export default function BudgetManager() {
               </option>
             ))}
           </Select>
-          <Input
-            label="Monthly limit (₹)"
+          <label htmlFor="budgetLimit" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            Monthly limit (₹)
+          </label>
+          <input
+            id="budgetLimit"
             name="budgetLimit"
             type="number"
             inputMode="decimal"
@@ -162,6 +164,7 @@ export default function BudgetManager() {
             value={limit}
             onChange={(e) => setLimit(e.target.value)}
             required
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:placeholder-slate-500 dark:[color-scheme:dark]"
           />
           <Button type="submit" loading={saving}>
             {exists ? "Update budget" : "Save budget"}
@@ -170,14 +173,16 @@ export default function BudgetManager() {
       </form>
 
       <div className={cardClass}>
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">Budget vs actual spending</h2>
+        <h2 className="text-base font-semibold text-navy-900 dark:text-white">Budget vs actual spending</h2>
         <div className="mt-4">
           {loading ? (
             <ListSkeleton rows={3} />
           ) : budgets.length === 0 ? (
             <div className="flex flex-col items-center py-8 text-center">
-              <PiggyBank className="h-10 w-10 text-slate-400" />
-              <p className="mt-3 text-sm font-medium text-slate-900 dark:text-white">No budgets yet</p>
+              <svg className="h-10 w-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3-.895-3-2s1.343-2 3-2 3 .895 3 2-.895 2-3 2m0 8c-1.657 0-3-.895-3-2s1.343-2 3-2 3 .895 3 2-.895 2-3 2m0-8c-1.657 0-3-.895-3-2s1.343-2 3-2 3 .895 3 2-.895 2-3 2" />
+              </svg>
+              <p className="mt-3 text-sm font-medium text-navy-900 dark:text-white">No budgets yet</p>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Set an overall monthly budget above, then add limits for categories like Food or Shopping.
               </p>
@@ -191,7 +196,7 @@ export default function BudgetManager() {
                   <div key={b.id}>
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{b.label}</p>
+                        <p className="truncate text-sm font-medium text-navy-900 dark:text-white">{b.label}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           {formatCurrency(b.spent)} of {formatCurrency(b.limit)}
                         </p>
@@ -205,7 +210,10 @@ export default function BudgetManager() {
                           className="rounded-lg p-2 text-slate-500 hover:bg-red-500/10 hover:text-red-500 dark:text-slate-400"
                           aria-label={`Delete ${b.label} budget`}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5.038 7H7" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M10 7v10" />
+                          </svg>
                         </button>
                       </div>
                     </div>
@@ -237,7 +245,7 @@ export default function BudgetManager() {
             <button
               onClick={() => setDeleting(null)}
               disabled={deleteBusy}
-              className="flex-1 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="flex-1 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-60 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
             >
               Cancel
             </button>

@@ -1,4 +1,3 @@
-import { Inbox } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getErrorMessage } from "../../api/client";
 import { getTransactionsRequest } from "../../api/wallet";
@@ -12,6 +11,7 @@ const filters: { label: string; value: TransactionType | undefined }[] = [
   { label: "Top-ups", value: "TOPUP" },
   { label: "Transfers", value: "TRANSFER" },
 ];
+
 
 export default function Transactions() {
   const [type, setType] = useState<TransactionType | undefined>(undefined);
@@ -50,7 +50,7 @@ export default function Transactions() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Transactions</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-navy-900 dark:text-white">Transactions</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Every payment in and out of your wallet.</p>
       </div>
 
@@ -61,8 +61,8 @@ export default function Transactions() {
             onClick={() => changeFilter(f.value)}
             className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
               type === f.value
-                ? "bg-brand-600 text-white"
-                : "border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                ? "bg-primary-600 text-white"
+                : "border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
             }`}
           >
             {f.label}
@@ -72,19 +72,21 @@ export default function Transactions() {
 
       <ErrorBanner message={error} />
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         {loading ? (
           <ListSkeleton rows={5} />
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center py-10 text-center">
-            <Inbox className="h-10 w-10 text-slate-400" />
-            <p className="mt-3 text-sm font-medium text-slate-900 dark:text-white">No transactions found</p>
+            <svg className="h-10 w-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m14 0h-2m-6 0h-2" />
+            </svg>
+            <p className="mt-3 text-sm font-medium text-navy-900 dark:text-white">No transactions found</p>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Try another filter, or add money to your wallet.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="divide-y divide-slate-100 dark:divide-zinc-800">
             {items.map((t) => (
               <TransactionRow key={t.id} txn={t} />
             ))}
@@ -92,11 +94,11 @@ export default function Transactions() {
         )}
 
         {pagination && pagination.totalPages > 1 && (
-          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm dark:border-slate-800">
+          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-sm dark:border-zinc-800">
             <button
               onClick={() => setPage((p) => p - 1)}
               disabled={page <= 1 || loading}
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
             >
               Previous
             </button>
@@ -106,7 +108,7 @@ export default function Transactions() {
             <button
               onClick={() => setPage((p) => p + 1)}
               disabled={page >= pagination.totalPages || loading}
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
             >
               Next
             </button>

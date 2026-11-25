@@ -27,7 +27,7 @@ export interface NavItem {
 }
 
 export const userNavItems: NavItem[] = [
-  { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+  { label: "Home", path: "/dashboard", icon: LayoutDashboard },
   { label: "My Wallet", path: "/wallet", icon: Wallet },
   { label: "Send Money", path: "/send", icon: Send },
   { label: "Receive Money", path: "/receive", icon: ArrowDownToLine },

@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { Link } from "react-router-dom";
 
 type Accent = "brand" | "success" | "danger" | "warn" | "emerald" | "sky" | "rose" | "amber";
 
@@ -10,6 +11,8 @@ interface StatCardProps {
   accent?: Accent;
   /** Navy gradient hero card (used for the wallet balance) */
   featured?: boolean;
+  /** Optional link under the note, e.g. "Set a budget" */
+  action?: { label: string; to: string };
 }
 
 const accentClasses: Record<Accent, string> = {
@@ -24,7 +27,7 @@ const accentClasses: Record<Accent, string> = {
   amber: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400",
 };
 
-export function StatCard({ title, value, note, icon: Icon, accent = "brand", featured = false }: StatCardProps) {
+export function StatCard({ title, value, note, icon: Icon, accent = "brand", featured = false, action }: StatCardProps) {
   if (featured) {
     return (
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy to-brand-600 p-5 text-white shadow-[0_8px_24px_rgba(0,48,135,0.25)]">
@@ -50,6 +53,11 @@ export function StatCard({ title, value, note, icon: Icon, accent = "brand", fea
       </div>
       <p className="mt-3 truncate text-2xl font-bold tracking-tight text-navy dark:text-white">{value}</p>
       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{note}</p>
+      {action && (
+        <Link to={action.to} className="mt-2 inline-block text-xs font-semibold text-brand-600 hover:underline dark:text-brand-300">
+          {action.label}
+        </Link>
+      )}
     </div>
   );
 }

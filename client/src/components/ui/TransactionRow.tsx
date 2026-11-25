@@ -29,7 +29,7 @@ export function TransactionRow({ txn }: { txn: TransactionItem }) {
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
           isCredit
             ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400"
-            : "bg-brand-100 text-navy dark:bg-brand-500/15 dark:text-brand-300"
+            : "bg-primary-100 text-primary-600 dark:bg-primary-500/15 dark:text-primary-300"
         }`}
       >
         <Icon className="h-5 w-5" />
@@ -44,7 +44,7 @@ export function TransactionRow({ txn }: { txn: TransactionItem }) {
       <div className="shrink-0 text-right">
         <p
           className={`text-sm font-bold ${
-            isCredit ? "text-emerald-600 dark:text-emerald-400" : "text-navy dark:text-white"
+            isCredit ? "text-emerald-600 dark:text-emerald-400" : "text-primary-600 dark:text-primary-300"
           }`}
         >
           {isCredit ? "+" : "-"}
