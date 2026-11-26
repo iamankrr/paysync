@@ -7,6 +7,7 @@ import { ErrorBanner } from "../../components/ui/ErrorBanner";
 import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { TransactionRow } from "../../components/ui/TransactionRow";
 import { AddMoneyCard } from "../../components/wallet/AddMoneyCard";
+import { VirtualCardPanel } from "../../components/wallet/VirtualCardPanel";
 import { LinkedBanks } from "../../components/wallet/LinkedBanks";
 import { WithdrawCard } from "../../components/wallet/WithdrawCard";
 import type { BankAccount } from "../../types/banking";
@@ -60,6 +61,8 @@ export default function Wallet() {
         <p className="mt-2 text-4xl font-bold text-white">{loading ? "—" : formatCurrency(wallet?.balance ?? 0)}</p>
         <p className="mt-3 text-xs text-brand-200">Test mode: payments use Razorpay test keys. No real money moves in PaySync.</p>
       </div>
+
+      <VirtualCardPanel />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className={cardClass}>

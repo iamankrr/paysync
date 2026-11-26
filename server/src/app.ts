@@ -17,6 +17,7 @@ import requestRoutes from "./modules/requests/requests.routes";
 import notificationRoutes from "./modules/notifications/notifications.routes";
 import bankingRoutes from "./modules/banking/banking.routes";
 import paymentsRoutes from "./modules/payments/payments.routes";
+import cardsRoutes from "./modules/cards/cards.routes";
 import { razorpayWebhook } from "./modules/payments/payments.webhook";
 
 const app = express();
@@ -69,6 +70,7 @@ app.use("/api/payment-requests", requestRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/banking", bankingRoutes);
 app.use("/api/payments", paymentsRoutes);
+app.use("/api/cards", cardsRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

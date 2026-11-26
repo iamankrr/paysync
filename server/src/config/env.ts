@@ -13,6 +13,7 @@ const envSchema = z.object({
   RAZORPAY_KEY_ID: z.string().startsWith("rzp_test_", "Only Razorpay TEST keys (rzp_test_...) are allowed"),
   RAZORPAY_KEY_SECRET: z.string().min(10),
   RAZORPAY_WEBHOOK_SECRET: z.string().min(8),
+  CARD_SECRET: z.string().min(32, "CARD_SECRET must be at least 32 characters"),
 });
 
 const parsed = envSchema.safeParse(process.env);
