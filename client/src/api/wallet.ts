@@ -2,6 +2,7 @@ import type {
   SendPayload,
   SendResult,
   TransactionPage,
+  TransactionStatus,
   TransactionType,
   WalletInfo,
 } from "../types/wallet";
@@ -37,6 +38,8 @@ export async function getTransactionsRequest(params: {
   page: number;
   limit: number;
   type?: TransactionType;
+  status?: TransactionStatus;
+  direction?: "DEBIT" | "CREDIT";
 }): Promise<TransactionPage> {
   const res = await api.get<{ data: TransactionPage }>("/wallet/transactions", { params });
   return res.data.data;

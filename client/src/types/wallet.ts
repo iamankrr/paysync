@@ -17,6 +17,8 @@ export interface TransactionItem {
   createdAt: string;
   direction: "DEBIT" | "CREDIT";
   counterparty: string;
+  paymentMethod: string;
+  gatewayPaymentId: string | null;
 }
 
 export interface Pagination {

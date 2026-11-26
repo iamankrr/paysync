@@ -22,12 +22,22 @@ function describe(txn: TransactionItem): { title: string; icon: LucideIcon } {
   };
 }
 
-export function TransactionRow({ txn }: { txn: TransactionItem }) {
+export function transactionTitle(txn: TransactionItem): string {
+  return describe(txn).title;
+}
+
+interface Props {
+  txn: TransactionItem;
+  /** When given, the whole row is a button that opens the details */
+  onSelect?: (txn: TransactionItem) => void;
+}
+
+export function TransactionRow({ txn, onSelect }: Props) {
   const isCredit = txn.direction === "CREDIT";
   const { title, icon: Icon } = describe(txn);
 
-  return (
-    <div className="flex items-center gap-3 py-3.5">
+  const body = (
+    <>
       <div
         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
           isCredit
@@ -46,17 +56,29 @@ export function TransactionRow({ txn }: { txn: TransactionItem }) {
       </div>
       <div className="shrink-0 text-right">
         <p
-          className={`text-sm font-bold ${
+          className={`text-sm font-bold tabular-nums ${
             isCredit ? "text-emerald-600 dark:text-emerald-400" : "text-brand-600 dark:text-brand-300"
           }`}
         >
           {isCredit ? "+" : "-"}
           {formatCurrency(txn.amount)}
         </p>
-        {txn.status !== "COMPLETED" && (
-          <p className="text-xs font-medium text-amber-500">{txn.status}</p>
-        )}
+        {txn.status === "PENDING" && <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">Pending</p>}
+        {txn.status === "FAILED" && <p className="text-xs font-semibold text-red-600 dark:text-red-400">Failed</p>}
       </div>
-    </div>
+    </>
+  );
+
+  if (!onSelect) return <div className="flex items-center gap-3 py-3.5">{body}</div>;
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(txn)}
+      aria-label={`${title}, ${formatCurrency(txn.amount)}. Open details`}
+      className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-3.5 text-left transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-600 dark:hover:bg-slate-800/60"
+    >
+      {body}
+    </button>
   );
 }
