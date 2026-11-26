@@ -10,6 +10,9 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
   JWT_EXPIRES_IN: z.string().default("1d"),
+  RAZORPAY_KEY_ID: z.string().startsWith("rzp_test_", "Only Razorpay TEST keys (rzp_test_...) are allowed"),
+  RAZORPAY_KEY_SECRET: z.string().min(10),
+  RAZORPAY_WEBHOOK_SECRET: z.string().min(8),
 });
 
 const parsed = envSchema.safeParse(process.env);

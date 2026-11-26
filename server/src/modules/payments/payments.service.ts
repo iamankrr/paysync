@@ -1,0 +1,170 @@
+import crypto from "crypto";
+import { Prisma } from "@prisma/client";
+import { env } from "../../config/env";
+import { prisma } from "../../config/prisma";
+import { razorpay } from "../../config/razorpay";
+import { ApiError } from "../../utils/ApiError";
+import { VerifyPaymentInput } from "./payments.schema";
+
+export interface OrderResult {
+  orderId: string;
+  amount: number; // in paise, as Razorpay checkout expects
+  currency: "INR";
+  keyId: string;
+}
+
+export interface SettleResult {
+  status: "PAID";
+  amount: Prisma.Decimal;
+  balance: Prisma.Decimal;
+  transactionId: string;
+  replayed: boolean;
+}
+
+// Razorpay signs "<order_id>|<payment_id>" with our key secret. Anyone without the secret cannot fake this.
+export function isValidCheckoutSignature(orderId: string, paymentId: string, signature: string): boolean {
+  const expected = crypto
+    .createHmac("sha256", env.RAZORPAY_KEY_SECRET)
+    .update(`${orderId}|${paymentId}`)
+    .digest("hex");
+  const a = Buffer.from(expected);
+  const b = Buffer.from(signature);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+export async function createOrder(userId: string, amount: number): Promise<OrderResult> {
+  const decimalAmount = new Prisma.Decimal(amount.toFixed(2));
+  const paise = Math.round(amount * 100);
+
+  const recentOpen = await prisma.paymentOrder.count({
+    where: { userId, status: "CREATED", createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } },
+  });
+  if (recentOpen >= 10) {
+    throw new ApiError(429, "Too many unpaid top-up attempts. Please try again in a while.");
+  }
+
+  let gatewayOrderId: string;
+  try {
+    const order = await razorpay.orders.create({
+      amount: paise,
+      currency: "INR",
+      receipt: `ps_${crypto.randomBytes(8).toString("hex")}`,
+      notes: { userId },
+    });
+    gatewayOrderId = order.id;
+  } catch {
+    throw new ApiError(502, "Payment gateway is unavailable. Please try again.");
+  }
+
+  await prisma.paymentOrder.create({
+    data: { userId, amount: decimalAmount, razorpayOrderId: gatewayOrderId },
+  });
+
+  return { orderId: gatewayOrderId, amount: paise, currency: "INR", keyId: env.RAZORPAY_KEY_ID };
+}
+
+// Credits the wallet exactly once per order. Used by checkout verification now and by the webhook next.
+export async function settleOrder(razorpayOrderId: string, razorpayPaymentId: string): Promise<SettleResult> {
+  const found = await prisma.paymentOrder.findUnique({ where: { razorpayOrderId } });
+  if (!found) throw new ApiError(404, "Order not found");
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      // Lock this order row: two parallel calls (verify + webhook) cannot both credit
+      await tx.$queryRaw`SELECT id FROM payment_orders WHERE id = ${found.id} FOR UPDATE`;
+      const order = await tx.paymentOrder.findUniqueOrThrow({ where: { id: found.id } });
+
+      const userWallet = await tx.wallet.findUnique({ where: { userId: order.userId } });
+      const systemWallet = await tx.wallet.findFirst({ where: { type: "SYSTEM" } });
+      if (!userWallet || !systemWallet) throw new ApiError(500, "Wallet setup incomplete");
+
+      if (order.status === "PAID" && order.transactionId) {
+        return {
+          status: "PAID" as const,
+          amount: order.amount,
+          balance: userWallet.balance,
+          transactionId: order.transactionId,
+          replayed: true,
+        };
+      }
+
+      await tx.$queryRaw`
+        SELECT id FROM wallets
+        WHERE id IN (${Prisma.join([userWallet.id, systemWallet.id])})
+        ORDER BY id
+        FOR UPDATE`;
+
+      const txn = await tx.transaction.create({
+        data: {
+          type: "TOPUP",
+          status: "COMPLETED",
+          amount: order.amount,
+          senderWalletId: systemWallet.id,
+          receiverWalletId: userWallet.id,
+          initiatedById: order.userId,
+          note: "Razorpay top-up (test mode)",
+          idempotencyKey: `rzp:${order.id}`,
+        },
+        select: { id: true },
+      });
+
+      const updatedSystem = await tx.wallet.update({
+        where: { id: systemWallet.id },
+        data: { balance: { decrement: order.amount } },
+      });
+      const updatedUser = await tx.wallet.update({
+        where: { id: userWallet.id },
+        data: { balance: { increment: order.amount } },
+      });
+
+      await tx.ledgerEntry.createMany({
+        data: [
+          {
+            transactionId: txn.id,
+            walletId: systemWallet.id,
+            type: "DEBIT",
+            amount: order.amount,
+            balanceAfter: updatedSystem.balance,
+          },
+          {
+            transactionId: txn.id,
+            walletId: userWallet.id,
+            type: "CREDIT",
+            amount: order.amount,
+            balanceAfter: updatedUser.balance,
+          },
+        ],
+      });
+
+      await tx.paymentOrder.update({
+        where: { id: order.id },
+        data: { status: "PAID", razorpayPaymentId, transactionId: txn.id },
+      });
+
+      return {
+        status: "PAID" as const,
+        amount: order.amount,
+        balance: updatedUser.balance,
+        transactionId: txn.id,
+        replayed: false,
+      };
+    });
+  } catch (error) {
+    // Same payment id already used on another order
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      throw new ApiError(409, "This payment was already processed");
+    }
+    throw error;
+  }
+}
+
+export async function verifyPayment(userId: string, input: VerifyPaymentInput): Promise<SettleResult> {
+  const order = await prisma.paymentOrder.findUnique({ where: { razorpayOrderId: input.razorpayOrderId } });
+  // Someone else's order looks exactly like a missing one
+  if (!order || order.userId !== userId) throw new ApiError(404, "Order not found");
+
+  if (!isValidCheckoutSignature(input.razorpayOrderId, input.razorpayPaymentId, input.razorpaySignature)) {
+    throw new ApiError(400, "Payment verification failed");
+  }
+  return settleOrder(input.razorpayOrderId, input.razorpayPaymentId);
+}
