@@ -39,6 +39,7 @@ export interface RazorpayOptions {
   description: string;
   prefill?: { name?: string; email?: string; contact?: string };
   theme?: { color?: string };
+  remember_customer?: boolean;
   handler: (response: RazorpaySuccess) => void;
   modal?: { ondismiss?: () => void };
 }

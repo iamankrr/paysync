@@ -87,6 +87,7 @@ export function WithdrawCard({ banks, balance, onDone }: Props) {
               {banks.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.bankName} ••{b.last4}
+                  {b.isDefault ? " (default)" : ""}
                 </option>
               ))}
             </select>

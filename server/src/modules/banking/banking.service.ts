@@ -12,6 +12,7 @@ const accountSelect = {
   holderName: true,
   ifsc: true,
   last4: true,
+  isDefault: true,
   createdAt: true,
 } satisfies Prisma.BankAccountSelect;
 
@@ -34,9 +35,10 @@ export interface WithdrawResult {
 }
 
 export function listAccounts(userId: string) {
+  // Default account always comes first
   return prisma.bankAccount.findMany({
     where: { userId },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
     select: accountSelect,
   });
 }
@@ -57,6 +59,8 @@ export async function addAccount(userId: string, input: AddAccountInput) {
         ifsc: input.ifsc,
         last4: input.accountNumber.slice(-4),
         fingerprint,
+        // The first linked account is the default
+        isDefault: count === 0,
       },
       select: accountSelect,
     });
@@ -69,10 +73,31 @@ export async function addAccount(userId: string, input: AddAccountInput) {
 }
 
 export async function removeAccount(userId: string, accountId: string): Promise<void> {
-  const result = await prisma.bankAccount.deleteMany({ where: { id: accountId, userId } });
-  if (result.count === 0) {
-    throw new ApiError(404, "Bank account not found");
-  }
+  await prisma.$transaction(async (tx) => {
+    const account = await tx.bankAccount.findFirst({ where: { id: accountId, userId }, select: { id: true, isDefault: true } });
+    if (!account) {
+      throw new ApiError(404, "Bank account not found");
+    }
+    await tx.bankAccount.delete({ where: { id: account.id } });
+    // If the default was removed, the oldest remaining account takes over
+    if (account.isDefault) {
+      const next = await tx.bankAccount.findFirst({ where: { userId }, orderBy: { createdAt: "asc" }, select: { id: true } });
+      if (next) {
+        await tx.bankAccount.update({ where: { id: next.id }, data: { isDefault: true } });
+      }
+    }
+  });
+}
+
+export async function setDefaultAccount(userId: string, accountId: string) {
+  return prisma.$transaction(async (tx) => {
+    const account = await tx.bankAccount.findFirst({ where: { id: accountId, userId }, select: { id: true } });
+    if (!account) {
+      throw new ApiError(404, "Bank account not found");
+    }
+    await tx.bankAccount.updateMany({ where: { userId, isDefault: true }, data: { isDefault: false } });
+    return tx.bankAccount.update({ where: { id: account.id }, data: { isDefault: true }, select: accountSelect });
+  });
 }
 
 function findByKey(userId: string, key: string) {

@@ -21,3 +21,8 @@ export async function withdrawRequest(payload: WithdrawPayload, idempotencyKey: 
   });
   return res.data.data;
 }
+
+export async function setDefaultBankRequest(id: string): Promise<BankAccount> {
+  const res = await api.patch<{ data: { account: BankAccount } }>(`/banking/accounts/${id}/default`);
+  return res.data.data.account;
+}

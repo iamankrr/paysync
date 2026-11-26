@@ -4,6 +4,7 @@ export interface BankAccount {
   holderName: string;
   ifsc: string;
   last4: string;
+  isDefault: boolean;
   createdAt: string;
 }
 

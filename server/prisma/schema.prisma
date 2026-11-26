@@ -535,6 +535,7 @@ model BankAccount {
   ifsc        String
   last4       String
   fingerprint String
+  isDefault   Boolean  @default(false)
   createdAt   DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id])

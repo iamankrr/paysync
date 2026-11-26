@@ -1,6 +1,6 @@
 import { Landmark, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { addBankRequest, removeBankRequest } from "../../api/banking";
+import { addBankRequest, removeBankRequest, setDefaultBankRequest } from "../../api/banking";
 import { getErrorMessage } from "../../api/client";
 import { Button } from "../ui/Button";
 import { ErrorBanner } from "../ui/ErrorBanner";
@@ -26,6 +26,7 @@ export function LinkedBanks({ banks, onChanged }: Props) {
   const [saving, setSaving] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
+  const [defaultingId, setDefaultingId] = useState<string | null>(null);
 
   function reset() {
     setAdding(false);
@@ -62,6 +63,19 @@ export function LinkedBanks({ banks, onChanged }: Props) {
       showToast(getErrorMessage(err));
     } finally {
       setRemoving(false);
+    }
+  }
+
+  async function handleDefault(id: string) {
+    setDefaultingId(id);
+    try {
+      await setDefaultBankRequest(id);
+      showToast("Default bank account updated");
+      onChanged();
+    } catch (err) {
+      showToast(getErrorMessage(err));
+    } finally {
+      setDefaultingId(null);
     }
   }
 
@@ -130,13 +144,30 @@ export function LinkedBanks({ banks, onChanged }: Props) {
               <Landmark className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                {b.bankName} ••{b.last4}
+              <p className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                <span className="truncate">
+                  {b.bankName} ••{b.last4}
+                </span>
+                {b.isDefault && (
+                  <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                    Default
+                  </span>
+                )}
               </p>
               <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                 {b.holderName} · {b.ifsc}
               </p>
             </div>
+            {!b.isDefault && confirmId !== b.id && (
+              <button
+                type="button"
+                disabled={defaultingId !== null}
+                onClick={() => void handleDefault(b.id)}
+                className="shrink-0 rounded-full border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                {defaultingId === b.id ? "Saving..." : "Make default"}
+              </button>
+            )}
             {confirmId === b.id ? (
               <div className="flex shrink-0 items-center gap-2">
                 <button

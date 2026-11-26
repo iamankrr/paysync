@@ -55,6 +55,8 @@ export function AddMoneyCard({ onPaid }: Props) {
         description: "Wallet top-up (test mode)",
         prefill: { name: user?.name, email: user?.email, contact: user?.phone ?? undefined },
         theme: { color: "#0070E0" },
+        // Lets Razorpay offer "save this card". The card stays in Razorpay's vault, never in our database
+        remember_customer: true,
         handler: (response) => {
           popupOpen.current = false;
           setView({ kind: "verifying" });
