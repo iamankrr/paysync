@@ -14,7 +14,7 @@ export function TopPromoBar() {
             <Wallet className="h-3.5 w-3.5" />
           </span>
           <span className="min-w-0">
-            PaySync is a demo project. All payments are simulated.{" "}
+            PaySync is a portfolio project. Payments run in Razorpay test mode, no real money moves.{" "}
             <Link to="/info/how-it-works" className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
               How it works
             </Link>

@@ -17,10 +17,13 @@ import requestRoutes from "./modules/requests/requests.routes";
 import notificationRoutes from "./modules/notifications/notifications.routes";
 import bankingRoutes from "./modules/banking/banking.routes";
 import paymentsRoutes from "./modules/payments/payments.routes";
+import { razorpayWebhook } from "./modules/payments/payments.webhook";
 
 const app = express();
 
 app.use(cors({ origin: env.CLIENT_URL }));
+// Razorpay webhook needs the exact raw bytes to check its signature, so it is mounted BEFORE express.json()
+app.post("/api/payments/webhook", express.raw({ type: "application/json", limit: "100kb" }), razorpayWebhook);
 app.use(express.json());
 
 app.get("/api/health", (_req: Request, res: Response) => {
