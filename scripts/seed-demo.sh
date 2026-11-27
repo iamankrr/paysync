@@ -2,7 +2,7 @@
 # Demo data for PaySync. Backend must be running on localhost:4000.
 # Usage: bash scripts/seed-demo.sh [TAG]
 # TAG makes a fresh set of accounts (demo2@paysync.app ...) if the first set already exists.
-API=http://localhost:4000/api
+API="${API:-http://localhost:4000/api}"
 JSON="Content-Type: application/json"
 TAG="$1"
 PASS="Demo@1234"
@@ -157,8 +157,8 @@ ck "subscriptions monthly cost" "2392.92" "$(jget 'j.data.summary.monthlyCost')"
 ck "subscriptions yearly cost" "28715.00" "$(jget 'j.data.summary.yearlyCost')"
 ck "2 subscriptions jaldi due" 2 "$(jget 'j.data.summary.dueSoonCount')"
 
-ck "poore system ke wallets ka total zero" "0.00" "$(psql paysync -t -A -c "SELECT SUM(balance) FROM wallets")"
-ck "har wallet ka balance = uske ledger ka jod (mismatch 0)" 0 "$(psql paysync -t -A -c "SELECT count(*) FROM wallets w WHERE w.balance <> COALESCE((SELECT SUM(CASE WHEN e.type = 'CREDIT' THEN e.amount ELSE -e.amount END) FROM ledger_entries e WHERE e.\"walletId\" = w.id), 0)")"
+ck "poore system ke wallets ka total zero" "0.00" "$(psql "${PSQL_URL:-paysync}" -t -A -c "SELECT SUM(balance) FROM wallets")"
+ck "har wallet ka balance = uske ledger ka jod (mismatch 0)" 0 "$(psql "${PSQL_URL:-paysync}" -t -A -c "SELECT count(*) FROM wallets w WHERE w.balance <> COALESCE((SELECT SUM(CASE WHEN e.type = 'CREDIT' THEN e.amount ELSE -e.amount END) FROM ledger_entries e WHERE e.\"walletId\" = w.id), 0)")"
 
 echo
 echo "RESULT: $((TOTAL-FAILS))/$TOTAL checks passed"
