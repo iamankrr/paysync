@@ -1,4 +1,5 @@
 import cors from "cors";
+import helmet from "helmet";
 import express, { Request, Response } from "express";
 import { env } from "./config/env";
 import { prisma } from "./config/prisma";
@@ -19,13 +20,17 @@ import bankingRoutes from "./modules/banking/banking.routes";
 import paymentsRoutes from "./modules/payments/payments.routes";
 import cardsRoutes from "./modules/cards/cards.routes";
 import { razorpayWebhook } from "./modules/payments/payments.webhook";
+import { AUTH_PATHS, MONEY_PATHS, authLimiter, bodyErrorHandler, globalLimiter, moneyLimiter } from "./middleware/security";
 
 const app = express();
 
+// Behind Render/Vercel proxies the real client IP is in X-Forwarded-For (needed for rate limiting)
+if (env.NODE_ENV === "production") app.set("trust proxy", 1);
+app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL }));
 // Razorpay webhook needs the exact raw bytes to check its signature, so it is mounted BEFORE express.json()
 app.post("/api/payments/webhook", express.raw({ type: "application/json", limit: "100kb" }), razorpayWebhook);
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
 
 app.get("/api/health", (_req: Request, res: Response) => {
   res.status(200).json({
@@ -56,6 +61,10 @@ app.get("/api/health/db", async (_req: Request, res: Response) => {
   }
 });
 
+app.use("/api", globalLimiter);
+app.use(AUTH_PATHS, authLimiter);
+app.use(MONEY_PATHS, moneyLimiter);
+
 app.use("/api/auth", authRoutes);
 app.use("/api/wallet", walletRoutes);
 app.use("/api/expenses", expenseRoutes);
@@ -72,6 +81,7 @@ app.use("/api/banking", bankingRoutes);
 app.use("/api/payments", paymentsRoutes);
 app.use("/api/cards", cardsRoutes);
 
+app.use(bodyErrorHandler);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
