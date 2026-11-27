@@ -2,7 +2,7 @@ import { CheckCircle2, CreditCard, ShieldCheck, Wallet } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { getErrorMessage } from "../../api/client";
-import { createSendOrderRequest, verifyPaymentRequest } from "../../api/payments";
+import { createSendOrderRequest, listUsedCardsRequest, verifyPaymentRequest } from "../../api/payments";
 import { getWalletRequest, lookupRecipientRequest, sendMoneyRequest } from "../../api/wallet";
 import { Button } from "../../components/ui/Button";
 import { ErrorBanner } from "../../components/ui/ErrorBanner";
@@ -42,6 +42,7 @@ export default function SendMoney() {
   // After a failed verification the money may already be deducted, so block a second payment
   const [locked, setLocked] = useState(false);
   const idemKey = useRef(crypto.randomUUID());
+  const [lastCard, setLastCard] = useState("");
   // True while Razorpay's popup is open and unresolved, so closing it counts as "cancelled"
   const popupOpen = useRef(false);
 
@@ -50,6 +51,18 @@ export default function SendMoney() {
     getWalletRequest()
       .then((w) => {
         if (!cancelled) setBalance(Number(w.balance));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    listUsedCardsRequest()
+      .then((cards) => {
+        if (!cancelled && cards[0]) setLastCard(`${cards[0].network} ••${cards[0].last4}`);
       })
       .catch(() => undefined);
     return () => {
@@ -214,7 +227,7 @@ export default function SendMoney() {
       sub: balance !== null ? `Balance ${formatCurrency(balance)}` : "Use your wallet balance",
       Icon: Wallet,
     },
-    { id: "gateway", title: "Card / UPI", sub: "Pay directly, no top-up needed", Icon: CreditCard },
+    { id: "gateway", title: "Card / UPI", sub: lastCard ? `Last used: ${lastCard}` : "Pay directly, no top-up needed", Icon: CreditCard },
   ];
 
   return (

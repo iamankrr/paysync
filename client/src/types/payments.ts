@@ -33,6 +33,17 @@ export interface VerifyPaymentResult {
   sent?: { transactionId: string; recipientName: string } | null;
 }
 
+/** A card used to pay. Only brand + last 4 digits are ever stored. */
+export interface UsedCard {
+  id: string;
+  network: string;
+  last4: string;
+  cardType: string | null;
+  issuer: string | null;
+  useCount: number;
+  lastUsedAt: string;
+}
+
 export interface RazorpaySuccess {
   razorpay_payment_id: string;
   razorpay_order_id: string;

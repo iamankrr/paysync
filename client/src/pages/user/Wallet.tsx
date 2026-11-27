@@ -8,6 +8,7 @@ import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { TransactionRow } from "../../components/ui/TransactionRow";
 import { AddMoneyCard } from "../../components/wallet/AddMoneyCard";
 import { VirtualCardPanel } from "../../components/wallet/VirtualCardPanel";
+import { UsedCardsPanel } from "../../components/wallet/UsedCardsPanel";
 import { LinkedBanks } from "../../components/wallet/LinkedBanks";
 import { WithdrawCard } from "../../components/wallet/WithdrawCard";
 import type { BankAccount } from "../../types/banking";
@@ -22,6 +23,7 @@ export default function Wallet() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [banks, setBanks] = useState<BankAccount[]>([]);
+  const [cardsVersion, setCardsVersion] = useState(0);
   const load = useCallback(async () => {
     try {
       const [w, t, b] = await Promise.all([
@@ -64,9 +66,18 @@ export default function Wallet() {
 
       <VirtualCardPanel />
 
+      <div className={cardClass}>
+        <UsedCardsPanel reloadKey={cardsVersion} />
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <div className={cardClass}>
-          <AddMoneyCard onPaid={() => void load()} />
+          <AddMoneyCard
+            onPaid={() => {
+              void load();
+              setTimeout(() => setCardsVersion((v) => v + 1), 1500);
+            }}
+          />
         </div>
 
         <div className={cardClass}>
