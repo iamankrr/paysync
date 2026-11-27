@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { TransactionItem } from "../../types/wallet";
 import { ListSkeleton } from "../ui/ListSkeleton";
 import { TransactionRow } from "../ui/TransactionRow";
+import { TransactionDetailModal } from "../ui/TransactionDetailModal";
 
 interface Props {
   loading: boolean;
@@ -9,6 +11,8 @@ interface Props {
 }
 
 export function RecentActivity({ loading, items }: Props) {
+  const [selected, setSelected] = useState<TransactionItem | null>(null);
+
   return (
     <section
       aria-labelledby="recent-activity"
@@ -27,7 +31,7 @@ export function RecentActivity({ loading, items }: Props) {
         ) : (
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {items.map((t) => (
-              <TransactionRow key={t.id} txn={t} />
+              <TransactionRow key={t.id} txn={t} onSelect={setSelected} />
             ))}
           </div>
         )}
@@ -35,6 +39,7 @@ export function RecentActivity({ loading, items }: Props) {
       <Link to="/transactions" className="mt-3 inline-block text-base font-bold text-brand-600 hover:underline dark:text-brand-300">
         Show all
       </Link>
+      {selected && <TransactionDetailModal txn={selected} onClose={() => setSelected(null)} />}
     </section>
   );
 }
