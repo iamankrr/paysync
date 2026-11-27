@@ -6,6 +6,7 @@ import { razorpay } from "../../config/razorpay";
 import { ApiError } from "../../utils/ApiError";
 import { findRecipient } from "../wallet/transfer.service";
 import { transferInTx } from "../wallet/transfer.core";
+import { recordCardUsed } from "./usedCards";
 import { CreateSendOrderInput, VerifyPaymentInput } from "./payments.schema";
 
 export interface OrderResult {
@@ -123,7 +124,7 @@ export async function settleOrder(razorpayOrderId: string, razorpayPaymentId: st
   const recipientWalletId = recipient?.status === "ACTIVE" ? (recipient.wallet?.id ?? null) : null;
 
   try {
-    return await prisma.$transaction(async (tx) => {
+    const settled = await prisma.$transaction(async (tx) => {
       // Lock this order row: two parallel calls (verify + webhook) cannot both credit
       await tx.$queryRaw`SELECT id FROM payment_orders WHERE id = ${found.id} FOR UPDATE`;
       const order = await tx.paymentOrder.findUniqueOrThrow({ where: { id: found.id } });
@@ -225,6 +226,8 @@ export async function settleOrder(razorpayOrderId: string, razorpayPaymentId: st
         sent,
       };
     });
+    if (!settled.replayed) void recordCardUsed(found.userId, razorpayPaymentId);
+    return settled;
   } catch (error) {
     // Same payment id already used on another order
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {

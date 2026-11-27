@@ -81,6 +81,7 @@ enum SplitType {
 }
 
 model User {
+  usedCards    UsedCard[]
   id           String        @id @default(uuid())
   name         String
   email        String        @unique
@@ -91,32 +92,27 @@ model User {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
-  wallet                Wallet?
-  initiatedTransactions Transaction[]
-  expenses              Expense[]
-  budgets               Budget[]
-  subscriptions          Subscription[]
-  createdGroups         ExpenseGroup[] @relation("GroupCreator")
-  groupMemberships      GroupMember[]
-  createdGroupExpenses  GroupExpense[] @relation("GroupExpenseCreator")
-  groupExpensePayments  ExpensePayer[]
-  groupExpenseSplits    ExpenseSplit[]
-  settlementsPaid       Settlement[]   @relation("SettlementFrom")
-  settlementsReceived   Settlement[]   @relation("SettlementTo")
-  merchantProfile       MerchantProfile?
-  paymentRequestsMade     PaymentRequest[] @relation("RequestsMade")
-  paymentRequestsReceived PaymentRequest[] @relation("RequestsReceived")
+  wallet                  Wallet?
+  initiatedTransactions   Transaction[]
+  expenses                Expense[]
+  budgets                 Budget[]
+  subscriptions           Subscription[]
+  createdGroups           ExpenseGroup[]       @relation("GroupCreator")
+  groupMemberships        GroupMember[]
+  createdGroupExpenses    GroupExpense[]       @relation("GroupExpenseCreator")
+  groupExpensePayments    ExpensePayer[]
+  groupExpenseSplits      ExpenseSplit[]
+  settlementsPaid         Settlement[]         @relation("SettlementFrom")
+  settlementsReceived     Settlement[]         @relation("SettlementTo")
+  merchantProfile         MerchantProfile?
+  paymentRequestsMade     PaymentRequest[]     @relation("RequestsMade")
+  paymentRequestsReceived PaymentRequest[]     @relation("RequestsReceived")
   notifications           Notification[]
   passwordResetTokens     PasswordResetToken[]
-  tokenVersion            Int                      @default(0)
-  bankAccounts BankAccount[]
-  paymentOrders PaymentOrder[]
-  virtualCard VirtualCard?
-
-
-
-
-
+  tokenVersion            Int                  @default(0)
+  bankAccounts            BankAccount[]
+  paymentOrders           PaymentOrder[]
+  virtualCard             VirtualCard?
 
   @@map("users")
 }
@@ -151,16 +147,15 @@ model Transaction {
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 
-  senderWallet   Wallet        @relation("TransactionSender", fields: [senderWalletId], references: [id])
-  receiverWallet Wallet        @relation("TransactionReceiver", fields: [receiverWalletId], references: [id])
-  initiatedBy    User          @relation(fields: [initiatedById], references: [id])
+  senderWallet   Wallet          @relation("TransactionSender", fields: [senderWalletId], references: [id])
+  receiverWallet Wallet          @relation("TransactionReceiver", fields: [receiverWalletId], references: [id])
+  initiatedBy    User            @relation(fields: [initiatedById], references: [id])
   ledgerEntries  LedgerEntry[]
+  paymentRequest PaymentRequest?
 
   @@unique([initiatedById, idempotencyKey])
   @@index([senderWalletId, createdAt])
   @@index([receiverWalletId, createdAt])
-  paymentRequest PaymentRequest?
-
   @@map("transactions")
 }
 
@@ -382,26 +377,26 @@ enum SettlementStatus {
 }
 
 model MerchantProfile {
-  id            String        @id @default(uuid())
-  userId        String        @unique
-  businessName  String
-  businessType  String
-  gstin         String?
-  address       String
-  city          String
-  state         String
-  pincode       String
-  phone         String
-  email         String
-  website       String?
-  status        MerchantStatus @default(PENDING_VERIFICATION)
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id           String         @id @default(uuid())
+  userId       String         @unique
+  businessName String
+  businessType String
+  gstin        String?
+  address      String
+  city         String
+  state        String
+  pincode      String
+  phone        String
+  email        String
+  website      String?
+  status       MerchantStatus @default(PENDING_VERIFICATION)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 
-  user       User                @relation(fields: [userId], references: [id])
-  qrCodes    MerchantQrCode[]
+  user         User                  @relation(fields: [userId], references: [id])
+  qrCodes      MerchantQrCode[]
   paymentLinks MerchantPaymentLink[]
-  settlements MerchantSettlement[]
+  settlements  MerchantSettlement[]
 
   @@map("merchant_profiles")
 }
@@ -425,19 +420,19 @@ model MerchantQrCode {
 }
 
 model MerchantPaymentLink {
-  id           String              @id @default(uuid())
-  merchantId   String
-  token        String              @unique
-  amount       Decimal             @db.Decimal(14, 2)
-  description  String
-  status       PaymentLinkStatus   @default(ACTIVE)
-  expiresAt    DateTime?
+  id            String            @id @default(uuid())
+  merchantId    String
+  token         String            @unique
+  amount        Decimal           @db.Decimal(14, 2)
+  description   String
+  status        PaymentLinkStatus @default(ACTIVE)
+  expiresAt     DateTime?
   customerEmail String?
   customerPhone String?
   redirectUrl   String?
-  completedAt  DateTime?
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
+  completedAt   DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
 
   merchant MerchantProfile @relation(fields: [merchantId], references: [id], onDelete: Cascade)
 
@@ -446,13 +441,13 @@ model MerchantPaymentLink {
 }
 
 model MerchantSettlement {
-  id          String            @id @default(uuid())
+  id          String           @id @default(uuid())
   merchantId  String
-  amount      Decimal           @db.Decimal(14, 2)
-  status      SettlementStatus  @default(PENDING)
+  amount      Decimal          @db.Decimal(14, 2)
+  status      SettlementStatus @default(PENDING)
   referenceId String?
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
 
   merchant MerchantProfile @relation(fields: [merchantId], references: [id], onDelete: Cascade)
 
@@ -599,4 +594,22 @@ model VirtualCard {
   user User @relation(fields: [userId], references: [id])
 
   @@map("virtual_cards")
+}
+
+model UsedCard {
+  id         String   @id @default(uuid())
+  userId     String
+  network    String
+  last4      String
+  cardType   String?
+  issuer     String?
+  useCount   Int      @default(1)
+  lastUsedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, network, last4])
+  @@index([userId, lastUsedAt])
+  @@map("used_cards")
 }
