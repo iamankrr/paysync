@@ -6,6 +6,17 @@ export interface PaymentOrder {
   keyId: string;
 }
 
+/** Order for "pay from card/UPI and send" (server also tells us who receives it) */
+export interface SendPaymentOrder extends PaymentOrder {
+  recipientName: string;
+}
+
+export interface SendOrderPayload {
+  to: string;
+  amount: number;
+  note?: string;
+}
+
 export interface VerifyPaymentPayload {
   razorpayOrderId: string;
   razorpayPaymentId: string;
@@ -18,6 +29,8 @@ export interface VerifyPaymentResult {
   balance: string;
   transactionId: string;
   replayed: boolean;
+  /** Present when the payment was a pay-and-send order */
+  sent?: { transactionId: string; recipientName: string } | null;
 }
 
 export interface RazorpaySuccess {
