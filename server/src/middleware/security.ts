@@ -44,7 +44,7 @@ export const moneyLimiter = rateLimit({
 });
 
 export const AUTH_PATHS = /^\/api\/auth\/(login|signup|register|forgot-password|reset-password|change-password)$/;
-export const MONEY_PATHS = /^\/api\/(wallet\/(send|topup)|payments\/(order|verify)|banking\/withdraw)$/;
+export const MONEY_PATHS = /^\/api\/(wallet\/(send|topup)|payments\/(order|send-order|verify)|banking\/withdraw)$/;
 
 /** Turns body-parser errors into proper 4xx answers instead of a generic 500. */
 export const bodyErrorHandler: ErrorRequestHandler = (err, _req, res, next) => {

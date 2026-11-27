@@ -551,6 +551,11 @@ enum PaymentOrderStatus {
   FAILED
 }
 
+enum PaymentOrderPurpose {
+  TOPUP
+  SEND
+}
+
 model PaymentOrder {
   id                String             @id @default(uuid())
   userId            String
@@ -562,6 +567,11 @@ model PaymentOrder {
   transactionId     String?            @unique
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
+
+  purpose           PaymentOrderPurpose @default(TOPUP)
+  recipientId       String?
+  sendNote          String?
+  sendTransactionId String?             @unique
 
   user User @relation(fields: [userId], references: [id])
 

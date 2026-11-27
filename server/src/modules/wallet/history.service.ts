@@ -13,7 +13,7 @@ export interface HistoryQuery {
 function methodLabel(type: TransactionType, viaGateway: boolean): string {
   if (type === "TOPUP") return viaGateway ? "Razorpay (test mode)" : "Demo top-up";
   if (type === "WITHDRAWAL") return "Bank account (demo)";
-  return "PaySync wallet";
+  return viaGateway ? "Razorpay (test mode)" : "PaySync wallet"; // a transfer paid by card/UPI
 }
 
 export async function listTransactions(userId: string, query: HistoryQuery) {
@@ -58,16 +58,23 @@ export async function listTransactions(userId: string, query: HistoryQuery) {
   ]);
 
   // Top-ups paid through Razorpay carry the gateway payment id (shown on the receipt)
+  // (a "pay and send" order has two transactions: the top-up leg and the transfer to the receiver)
+  const ids = rows.map((r) => r.id);
   const gatewayOrders = await prisma.paymentOrder.findMany({
-    where: { transactionId: { in: rows.map((r) => r.id) } },
-    select: { transactionId: true, razorpayPaymentId: true },
+    where: { OR: [{ transactionId: { in: ids } }, { sendTransactionId: { in: ids } }] },
+    select: { transactionId: true, sendTransactionId: true, razorpayPaymentId: true },
   });
-  const gatewayByTxn = new Map(gatewayOrders.map((o) => [o.transactionId, o.razorpayPaymentId]));
+  const gatewayByTxn = new Map<string, string | null>();
+  for (const o of gatewayOrders) {
+    if (o.transactionId) gatewayByTxn.set(o.transactionId, o.razorpayPaymentId);
+    if (o.sendTransactionId) gatewayByTxn.set(o.sendTransactionId, o.razorpayPaymentId);
+  }
 
   const items = rows.map((t) => {
     const isDebit = t.senderWalletId === wallet.id;
     const otherName = isDebit ? t.receiverWallet.user?.name : t.senderWallet.user?.name;
-    const viaGateway = gatewayByTxn.has(t.id);
+    // For a transfer, only the payer used the card/UPI; the receiver simply got money in the wallet
+    const viaGateway = gatewayByTxn.has(t.id) && (t.type !== "TRANSFER" || isDebit);
     return {
       id: t.id,
       type: t.type,
