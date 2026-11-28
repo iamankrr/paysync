@@ -183,7 +183,7 @@ export default function Transactions() {
         )}
       </div>
 
-      {selected && <TransactionDetailModal txn={selected} onClose={closeDetail} />}
+      {selected && <TransactionDetailModal txn={selected} onClose={closeDetail} onRefunded={() => setReloadKey((k) => k + 1)} />}
     </div>
   );
 }

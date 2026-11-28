@@ -1,6 +1,7 @@
 import { Check, Copy, Download, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getErrorMessage } from "../../api/client";
+import { RefundPanel } from "../wallet/RefundPanel";
 import { useAuth } from "../../hooks/useAuth";
 import { downloadReceipt, statusLabel, typeLabel } from "../../utils/receipt";
 import type { TransactionItem } from "../../types/wallet";
@@ -13,6 +14,7 @@ import { transactionTitle } from "./TransactionRow";
 interface Props {
   txn: TransactionItem;
   onClose: () => void;
+  onRefunded?: () => void;
 }
 
 const chip: Record<TransactionItem["status"], string> = {
@@ -21,7 +23,7 @@ const chip: Record<TransactionItem["status"], string> = {
   FAILED: "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300",
 };
 
-export function TransactionDetailModal({ txn, onClose }: Props) {
+export function TransactionDetailModal({ txn, onClose, onRefunded }: Props) {
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -133,6 +135,10 @@ export function TransactionDetailModal({ txn, onClose }: Props) {
             </div>
           ))}
         </dl>
+
+        {txn.type === "TRANSFER" && isCredit && txn.status === "COMPLETED" && (
+          <RefundPanel txnId={txn.id} onDone={onRefunded} />
+        )}
 
         {error && (
           <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
