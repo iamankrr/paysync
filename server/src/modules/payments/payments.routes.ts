@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { precheckDailyLimit, requirePin } from "../pin/pin.middleware";
 import { authenticate } from "../../middleware/auth";
 import { validate } from "../../middleware/validate";
 import { createPaymentOrder, createSendPaymentOrder, verifyCheckout } from "./payments.controller";
@@ -10,7 +11,7 @@ const router = Router();
 router.use(authenticate);
 
 router.post("/order", validate(createOrderSchema), createPaymentOrder);
-router.post("/send-order", validate(createSendOrderSchema), createSendPaymentOrder);
+router.post("/send-order", requirePin, precheckDailyLimit, validate(createSendOrderSchema), createSendPaymentOrder);
 router.post("/verify", validate(verifyPaymentSchema), verifyCheckout);
 
 router.get("/cards", listUsedCards);

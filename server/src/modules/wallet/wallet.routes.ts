@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requirePin } from "../pin/pin.middleware";
 import { authenticate } from "../../middleware/auth";
 import { validate } from "../../middleware/validate";
 import { recentContacts } from "./contacts.controller";
@@ -14,7 +15,7 @@ router.use(authenticate);
 
 router.get("/", getWallet);
 router.post("/topup", validate(topupSchema), topup);
-router.post("/send", validate(sendSchema), send);
+router.post("/send", requirePin, validate(sendSchema), send);
 router.get("/recipient", lookupRecipient);
 router.get("/transactions", getTransactions);
 

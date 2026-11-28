@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { ApiError } from "../../utils/ApiError";
 import { notifyMoneyReceived } from "../notifications/notifications.service";
+import { assertWithinDailyLimit } from "../pin/pin.service";
 import { SendInput } from "./transfer.schema";
 
 const txnSelect = {
@@ -110,6 +111,8 @@ export async function sendMoney(
         WHERE id IN (${Prisma.join([senderWallet.id, receiverWalletId])})
         ORDER BY id
         FOR UPDATE`;
+
+      await assertWithinDailyLimit(tx, senderId, amount);
 
       // Balance lock ke BAAD padhte hain, taaki latest committed value mile
       const locked = await tx.wallet.findUniqueOrThrow({ where: { id: senderWallet.id } });

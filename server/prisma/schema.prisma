@@ -81,6 +81,10 @@ enum SplitType {
 }
 
 model User {
+  pinHash           String?   @map("pin_hash")
+  pinFailedAttempts Int       @default(0) @map("pin_failed_attempts")
+  pinLockedUntil    DateTime? @map("pin_locked_until")
+  dailyLimit        Decimal?  @map("daily_limit") @db.Decimal(14, 2)
   twoFactorEnabled     Boolean               @default(false)
   twoFactorSecretEnc   String?
   twoFactorLastStep    Int?
