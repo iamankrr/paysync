@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getErrorMessage } from "../../api/client";
 import { getTransactionsRequest } from "../../api/wallet";
+import { StatementCard } from "../../components/wallet/StatementCard";
 import { ErrorBanner } from "../../components/ui/ErrorBanner";
 import { ListSkeleton } from "../../components/ui/ListSkeleton";
 import { TransactionDetailModal } from "../../components/ui/TransactionDetailModal";
@@ -109,6 +110,8 @@ export default function Transactions() {
           ))}
         </div>
       </div>
+
+      <StatementCard />
 
       <ErrorBanner message={error} />
       {error && (

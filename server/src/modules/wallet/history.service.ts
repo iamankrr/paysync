@@ -10,7 +10,7 @@ export interface HistoryQuery {
   direction?: "DEBIT" | "CREDIT";
 }
 
-function methodLabel(type: TransactionType, viaGateway: boolean): string {
+export function methodLabel(type: TransactionType, viaGateway: boolean): string {
   if (type === "TOPUP") return viaGateway ? "Razorpay (test mode)" : "Demo top-up";
   if (type === "WITHDRAWAL") return "Bank account (demo)";
   return viaGateway ? "Razorpay (test mode)" : "PaySync wallet"; // a transfer paid by card/UPI

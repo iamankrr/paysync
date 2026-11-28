@@ -54,3 +54,8 @@ export async function getRecentContactsRequest(): Promise<RecentContact[]> {
   const res = await api.get<{ data: { contacts: RecentContact[] } }>("/wallet/recent-contacts");
   return res.data.data.contacts;
 }
+
+export async function downloadStatementRequest(from: string, to: string): Promise<Blob> {
+  const res = await api.get<Blob>("/wallet/statement", { params: { from, to }, responseType: "blob" });
+  return res.data;
+}
