@@ -1,4 +1,5 @@
 import { ArrowDownLeft, Bell, CheckCircle2, HandCoins, XCircle, type LucideIcon } from "lucide-react";
+import { CalendarClock, ShieldAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useNotifications } from "../../hooks/useNotifications";
@@ -10,6 +11,8 @@ const icons: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   PAYMENT_REQUEST_PAID: { icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400" },
   PAYMENT_REQUEST_DECLINED: { icon: XCircle, tone: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400" },
   PAYMENT_REQUEST_CANCELLED: { icon: XCircle, tone: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400" },
+  SECURITY_ALERT: { icon: ShieldAlert, tone: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400" },
+  SCHEDULED_PAYMENT: { icon: CalendarClock, tone: "bg-brand-100 text-navy dark:bg-brand-500/15 dark:text-brand-300" },
 };
 
 function timeAgo(iso: string): string {

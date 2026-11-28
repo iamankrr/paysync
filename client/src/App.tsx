@@ -17,6 +17,7 @@ import SendMoney from "./pages/user/SendMoney";
 import Transactions from "./pages/user/Transactions";
 import Wallet from "./pages/user/Wallet";
 import AiAssistant from "./pages/user/AiAssistant";
+import ScheduledPayments from "./pages/user/ScheduledPayments";
 import Subscriptions from "./pages/user/Subscriptions";
 import MerchantOnboarding from "./pages/merchant/MerchantOnboarding";
 import MerchantDashboard from "./pages/merchant/MerchantDashboard";
@@ -50,6 +51,7 @@ const implemented = new Set([
   "/budget",
   "/subscriptions",
   "/ai-assistant",
+  "/scheduled",
 ]);
 
 function App() {
@@ -88,6 +90,7 @@ function App() {
           <Route path="/budget" element={<BudgetManager />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
           <Route path="/ai-assistant" element={<AiAssistant />} />
+          <Route path="/scheduled" element={<ScheduledPayments />} />
           <Route path="/merchant/onboarding" element={<MerchantOnboarding />} />
           <Route path="/merchant/dashboard" element={<MerchantDashboard />} />
           <Route path="/merchant/qr-codes" element={<QrCodes />} />
