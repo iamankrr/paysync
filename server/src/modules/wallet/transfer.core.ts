@@ -8,6 +8,8 @@ export interface CoreTransferParams {
   amount: Prisma.Decimal;
   note?: string;
   idempotencyKey?: string;
+  type?: "TRANSFER" | "REFUND";
+  refundOfId?: string;
 }
 
 /**
@@ -29,7 +31,7 @@ export async function transferInTx(tx: Prisma.TransactionClient, p: CoreTransfer
 
   const txn = await tx.transaction.create({
     data: {
-      type: "TRANSFER",
+      type: p.type ?? "TRANSFER",
       status: "COMPLETED",
       amount: p.amount,
       senderWalletId: p.senderWalletId,
@@ -37,6 +39,7 @@ export async function transferInTx(tx: Prisma.TransactionClient, p: CoreTransfer
       initiatedById: p.initiatedById,
       note: p.note,
       idempotencyKey: p.idempotencyKey,
+      refundOfId: p.refundOfId,
     },
     select: { id: true, type: true, status: true, amount: true, note: true, createdAt: true },
   });

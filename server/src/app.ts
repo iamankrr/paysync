@@ -6,6 +6,7 @@ import { prisma } from "./config/prisma";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import authRoutes from "./modules/auth/auth.routes";
 import pinRoutes from "./modules/pin/pin.routes";
+import refundRoutes from "./modules/refunds/refunds.routes";
 import expenseRoutes from "./modules/expenses/expense.routes";
 import walletRoutes from "./modules/wallet/wallet.routes";
 import groupRoutes from "./modules/groups/group.routes";
@@ -68,6 +69,7 @@ app.use(MONEY_PATHS, moneyLimiter);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/pin", pinRoutes);
+app.use("/api/refunds", refundRoutes);
 app.use("/api/wallet", walletRoutes);
 app.use("/api/expenses", expenseRoutes);
 app.use("/api/groups", groupRoutes);

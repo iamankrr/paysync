@@ -154,6 +154,7 @@ model Transaction {
   initiatedById    String
   note             String?
   idempotencyKey   String?
+  refundOfId       String?           @map("refund_of_id")
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 
@@ -162,9 +163,12 @@ model Transaction {
   initiatedBy    User            @relation(fields: [initiatedById], references: [id])
   ledgerEntries  LedgerEntry[]
   paymentRequest PaymentRequest?
+  refundOf       Transaction?    @relation("TxnRefund", fields: [refundOfId], references: [id])
+  refunds        Transaction[]   @relation("TxnRefund")
 
   @@unique([initiatedById, idempotencyKey])
   @@index([senderWalletId, createdAt])
+  @@index([refundOfId])
   @@index([receiverWalletId, createdAt])
   @@map("transactions")
 }
