@@ -27,6 +27,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
 import MerchantManagement from "./pages/admin/MerchantManagement";
 import TransactionMonitor from "./pages/admin/TransactionMonitor";
+import AuditLog from "./pages/admin/AuditLog";
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
 import PaymentRequests from "./pages/user/PaymentRequests";
 import Settings from "./pages/user/Settings";
@@ -96,6 +97,7 @@ function App() {
           <Route path="/admin/users" element={<UserManagement />} />
           <Route path="/admin/merchants" element={<MerchantManagement />} />
           <Route path="/admin/transactions" element={<TransactionMonitor />} />
+          <Route path="/admin/audit" element={<AuditLog />} />
           {userNavItems
             .filter((item) => !implemented.has(item.path))
             .map((item) => (

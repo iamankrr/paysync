@@ -13,6 +13,7 @@ import {
   Repeat,
   Send,
   Settings,
+  ShieldCheck,
   Sparkles,
   TrendingUp,
   Users,
@@ -48,6 +49,7 @@ export const userNavItems: NavItem[] = [
   { label: "User Management", path: "/admin/users", icon: Users },
   { label: "Merchant Approvals", path: "/admin/merchants", icon: Building2 },
   { label: "System Transactions", path: "/admin/transactions", icon: ArrowLeftRight },
+  { label: "Audit Log", path: "/admin/audit", icon: ShieldCheck },
   { label: "Notifications", path: "/notifications", icon: Bell },
   { label: "Profile & Settings", path: "/settings", icon: Settings },
 ];
