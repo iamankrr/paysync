@@ -1,6 +1,7 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { withdrawRequest } from "../../api/banking";
-import { getErrorMessage } from "../../api/client";
+import { getErrorMessage, setPaymentPin } from "../../api/client";
+import { getPinStatusRequest } from "../../api/pin";
 import { Button } from "../ui/Button";
 import { ErrorBanner } from "../ui/ErrorBanner";
 import { useToast } from "../../hooks/useToast";
@@ -23,6 +24,14 @@ export function WithdrawCard({ banks, balance, onDone }: Props) {
   const [amount, setAmount] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [hasPin, setHasPin] = useState(false);
+  const [pin, setPin] = useState("");
+
+  useEffect(() => {
+    getPinStatusRequest()
+      .then((st) => setHasPin(st.hasPin))
+      .catch(() => undefined);
+  }, []);
   // Ek intent = ek key. Double-click ya retry par paisa ek hi baar kategi
   const idemKey = useRef(crypto.randomUUID());
 
@@ -51,16 +60,23 @@ export function WithdrawCard({ banks, balance, onDone }: Props) {
       setError("You do not have enough balance for this withdrawal");
       return;
     }
+    if (hasPin && !/^\d{4}$/.test(pin)) {
+      setError("Enter your 4-digit payment PIN");
+      return;
+    }
     setSubmitting(true);
     try {
+      setPaymentPin(hasPin ? pin : null);
       const result = await withdrawRequest({ amount: value, bankAccountId: bankId }, idemKey.current);
       idemKey.current = crypto.randomUUID();
       setAmount("");
+      setPin("");
       showToast(`${formatCurrency(value)} withdrawn to ${result.account.bankName} ••${result.account.last4}`);
       onDone();
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
+      setPaymentPin(null);
       setSubmitting(false);
     }
   }
@@ -112,6 +128,24 @@ export function WithdrawCard({ banks, balance, onDone }: Props) {
               Available: {formatCurrency(balance)}. ₹1 to ₹50,000 per withdrawal.
             </p>
           </div>
+          {hasPin && (
+            <div>
+              <label htmlFor="wd-pin" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Payment PIN
+              </label>
+              <input
+                id="wd-pin"
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={4}
+                placeholder="4-digit PIN"
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+                className={fieldClass}
+              />
+            </div>
+          )}
           <Button type="submit" loading={submitting} className="w-full">
             Withdraw
           </Button>
