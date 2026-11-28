@@ -1,7 +1,8 @@
 import { CheckCircle2, CreditCard, ShieldCheck, Wallet } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getErrorMessage } from "../../api/client";
+import { getErrorMessage, setPaymentPin } from "../../api/client";
+import { getPinStatusRequest, type PinStatus } from "../../api/pin";
 import { createSendOrderRequest, listUsedCardsRequest, verifyPaymentRequest } from "../../api/payments";
 import { getWalletRequest, lookupRecipientRequest, sendMoneyRequest } from "../../api/wallet";
 import { Button } from "../../components/ui/Button";
@@ -43,6 +44,8 @@ export default function SendMoney() {
   const [locked, setLocked] = useState(false);
   const idemKey = useRef(crypto.randomUUID());
   const [lastCard, setLastCard] = useState("");
+  const [pinStatus, setPinStatus] = useState<PinStatus | null>(null);
+  const [pin, setPin] = useState("");
   // True while Razorpay's popup is open and unresolved, so closing it counts as "cancelled"
   const popupOpen = useRef(false);
 
@@ -70,6 +73,18 @@ export default function SendMoney() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    getPinStatusRequest()
+      .then((s) => {
+        if (!cancelled) setPinStatus(s);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const amountValue = Number(amount);
 
   async function handleContinue(e: FormEvent) {
@@ -85,6 +100,10 @@ export default function SendMoney() {
     const problem = validateAmount(amountValue, 1, 50000);
     if (problem) {
       setError(problem);
+      return;
+    }
+    if (pinStatus && amountValue > pinStatus.remainingToday) {
+      setError(`Daily send limit reached. You can still send ${formatCurrency(pinStatus.remainingToday)} today.`);
       return;
     }
     if (payFrom === "wallet" && balance !== null && amountValue > balance) {
@@ -119,6 +138,7 @@ export default function SendMoney() {
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
+      setPaymentPin(null);
       setBusy(false);
     }
   }
@@ -133,6 +153,7 @@ export default function SendMoney() {
         amount: amountValue,
         note: note.trim() || undefined,
       });
+      setPaymentPin(null);
       await loadRazorpay();
       if (!window.Razorpay) throw new Error("Payment window is not available. Please refresh and try again.");
 
@@ -192,12 +213,20 @@ export default function SendMoney() {
       popupOpen.current = true;
       rzp.open();
     } catch (err) {
+      setPaymentPin(null);
       setError(getErrorMessage(err));
       setBusy(false);
     }
   }
 
   function handleConfirm() {
+    if (pinStatus?.hasPin) {
+      if (!/^\d{4}$/.test(pin)) {
+        setError("Enter your 4-digit payment PIN");
+        return;
+      }
+      setPaymentPin(pin);
+    }
     if (payFrom === "wallet") void sendFromWallet();
     else void sendWithGateway();
   }
@@ -216,6 +245,8 @@ export default function SendMoney() {
     setReceiverName("");
     setPayFrom("wallet");
     setLocked(false);
+    setPin("");
+    getPinStatusRequest().then(setPinStatus).catch(() => undefined);
     setError("");
     setStep("form");
   }
@@ -352,6 +383,24 @@ export default function SendMoney() {
               </div>
             )}
           </dl>
+          {pinStatus?.hasPin && (
+            <div>
+              <label htmlFor="pin" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Payment PIN
+              </label>
+              <input
+                id="pin"
+                name="pin"
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={4}
+                placeholder="4-digit PIN"
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+              />
+            </div>
+          )}
           <div className="space-y-2">
             <Button type="button" onClick={handleConfirm} loading={busy} disabled={locked}>
               {payFrom === "wallet" ? "Confirm & send" : `Pay ${formatCurrency(amountValue)} & send`}

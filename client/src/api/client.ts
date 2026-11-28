@@ -2,6 +2,13 @@ import axios from "axios";
 
 export const TOKEN_KEY = "paysync_token";
 
+// Payment PIN sirf memory mein, sirf paisa-bhejne wali requests ke saath jata hai
+let paymentPin: string | null = null;
+export function setPaymentPin(pin: string | null): void {
+  paymentPin = pin;
+}
+const PIN_PATHS = /(\/wallet\/send|\/payments\/send-order|\/banking\/withdraw)$/;
+
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
 });
@@ -11,6 +18,9 @@ api.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  }
+  if (paymentPin && config.url && PIN_PATHS.test(config.url)) {
+    config.headers["X-Payment-Pin"] = paymentPin;
   }
   return config;
 });
