@@ -8,6 +8,8 @@ import {
   listRequestsApi,
   payRequestApi,
 } from "../../api/requests";
+import { setPaymentPin } from "../../api/client";
+import { getPinStatusRequest } from "../../api/pin";
 import { useToast } from "../../hooks/useToast";
 import type { PaymentRequestItem, RequestStatus } from "../../types/requests";
 
@@ -58,6 +60,14 @@ export default function RequestsPanel() {
   const [loadError, setLoadError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [hasPin, setHasPin] = useState(false);
+  const [pin, setPin] = useState("");
+
+  useEffect(() => {
+    getPinStatusRequest()
+      .then((st) => setHasPin(st.hasPin))
+      .catch(() => undefined);
+  }, []);
 
   const load = useCallback(async (which: Box) => {
     setLoading(true);
@@ -112,13 +122,19 @@ export default function RequestsPanel() {
     } finally {
       setBusyId(null);
       setConfirmId(null);
+      setPin("");
       await load(box);
     }
   }
 
   const pay = (r: PaymentRequestItem) =>
     act(r.id, async () => {
-      await payRequestApi(r.id);
+      setPaymentPin(hasPin ? pin : null);
+      try {
+        await payRequestApi(r.id);
+      } finally {
+        setPaymentPin(null);
+      }
       return `Paid ${inr(r.amount)} to ${r.requester.name}`;
     });
   const decline = (r: PaymentRequestItem) =>
@@ -250,7 +266,30 @@ export default function RequestsPanel() {
                           <span className="text-sm text-slate-600 dark:text-slate-300">
                             Pay {inr(r.amount)} to {r.requester.name}?
                           </span>
-                          <button className={btnPrimary} disabled={busy} onClick={() => pay(r)}>
+                          {hasPin && (
+                            <input
+                              aria-label="Payment PIN"
+                              className={`${field} w-32`}
+                              type="password"
+                              inputMode="numeric"
+                              autoComplete="off"
+                              maxLength={4}
+                              placeholder="PIN"
+                              value={pin}
+                              onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+                            />
+                          )}
+                          <button
+                            className={btnPrimary}
+                            disabled={busy}
+                            onClick={() => {
+                              if (hasPin && !/^\d{4}$/.test(pin)) {
+                                showToast("Enter your 4-digit payment PIN", "error");
+                                return;
+                              }
+                              void pay(r);
+                            }}
+                          >
                             {busy && <Loader2 className="h-4 w-4 animate-spin" />} Confirm
                           </button>
                           <button className={btnGhost} disabled={busy} onClick={() => setConfirmId(null)}>

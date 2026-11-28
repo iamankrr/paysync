@@ -7,7 +7,7 @@ let paymentPin: string | null = null;
 export function setPaymentPin(pin: string | null): void {
   paymentPin = pin;
 }
-const PIN_PATHS = /(\/wallet\/send|\/payments\/send-order|\/banking\/withdraw)$/;
+const PIN_PATHS = /(\/wallet\/send|\/payments\/send-order|\/banking\/withdraw|\/payment-requests\/[^/]+\/pay)$/;
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
