@@ -1,6 +1,7 @@
 import { PaymentRequestStatus, Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { ApiError } from "../../utils/ApiError";
+import { assertWithinDailyLimit } from "../pin/pin.service";
 import { transferInTx } from "../wallet/transfer.core";
 import { findRecipient } from "../wallet/transfer.service";
 import { notifyUser, rupees } from "../notifications/notifications.service";
@@ -106,6 +107,14 @@ async function payRequestTx(userId: string, id: string) {
     if (!payerWallet) {
       throw new ApiError(500, "Wallet setup incomplete");
     }
+
+    // Dono wallets id ke order mein lock, phir daily limit (race-free)
+    await tx.$queryRaw`
+      SELECT id FROM wallets
+      WHERE id IN (${Prisma.join([payerWallet.id, request.requester.wallet.id])})
+      ORDER BY id
+      FOR UPDATE`;
+    await assertWithinDailyLimit(tx, userId, request.amount);
 
     const result = await transferInTx(tx, {
       senderWalletId: payerWallet.id,
