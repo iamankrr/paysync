@@ -6,6 +6,8 @@ import { prisma } from "./config/prisma";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import authRoutes from "./modules/auth/auth.routes";
 import pinRoutes from "./modules/pin/pin.routes";
+import scheduleRoutes, { internalRouter } from "./modules/schedules/schedule.routes";
+import { startScheduler } from "./modules/schedules/schedule.runner";
 import prefsRoutes from "./modules/notifications/prefs.routes";
 import { auditMiddleware } from "./modules/audit/audit.middleware";
 import auditRoutes from "./modules/audit/audit.routes";
@@ -73,6 +75,9 @@ app.use(MONEY_PATHS, moneyLimiter);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/pin", pinRoutes);
+app.use("/api/scheduled-payments", scheduleRoutes);
+app.use("/api/internal", internalRouter);
+startScheduler();
 app.use("/api/notification-prefs", prefsRoutes);
 app.use("/api/audit", auditRoutes);
 app.use("/api/refunds", refundRoutes);
