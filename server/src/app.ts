@@ -6,6 +6,8 @@ import { prisma } from "./config/prisma";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import authRoutes from "./modules/auth/auth.routes";
 import pinRoutes from "./modules/pin/pin.routes";
+import { auditMiddleware } from "./modules/audit/audit.middleware";
+import auditRoutes from "./modules/audit/audit.routes";
 import refundRoutes from "./modules/refunds/refunds.routes";
 import expenseRoutes from "./modules/expenses/expense.routes";
 import walletRoutes from "./modules/wallet/wallet.routes";
@@ -33,6 +35,7 @@ app.use(cors({ origin: env.CLIENT_URL }));
 // Razorpay webhook needs the exact raw bytes to check its signature, so it is mounted BEFORE express.json()
 app.post("/api/payments/webhook", express.raw({ type: "application/json", limit: "100kb" }), razorpayWebhook);
 app.use(express.json({ limit: "100kb" }));
+app.use(auditMiddleware);
 
 app.get("/api/health", (_req: Request, res: Response) => {
   res.status(200).json({
@@ -69,6 +72,7 @@ app.use(MONEY_PATHS, moneyLimiter);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/pin", pinRoutes);
+app.use("/api/audit", auditRoutes);
 app.use("/api/refunds", refundRoutes);
 app.use("/api/wallet", walletRoutes);
 app.use("/api/expenses", expenseRoutes);
