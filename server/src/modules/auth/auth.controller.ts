@@ -30,12 +30,21 @@ export const register = asyncHandler(async (req: Request, res: Response): Promis
 });
 
 export const login = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-  const { token, user } = await loginUser(req.body as LoginInput);
+  const result = await loginUser(req.body as LoginInput);
+
+  if ("twoFactorRequired" in result) {
+    res.status(200).json({
+      success: true,
+      message: "Two-factor code required",
+      data: { twoFactorRequired: true, challengeToken: result.challengeToken },
+    });
+    return;
+  }
 
   res.status(200).json({
     success: true,
     message: "Login successful",
-    data: { token, user },
+    data: { token: result.token, user: result.user },
   });
 });
 

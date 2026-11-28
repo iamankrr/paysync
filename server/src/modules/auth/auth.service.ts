@@ -5,6 +5,7 @@ import { env } from "../../config/env";
 import { prisma } from "../../config/prisma";
 import { ApiError } from "../../utils/ApiError";
 import { signAccessToken } from "../../utils/jwt";
+import { signChallenge } from "./twofa.crypto";
 import {
   ChangePasswordInput,
   ForgotPasswordInput,
@@ -66,6 +67,11 @@ export async function loginUser(input: LoginInput) {
 
   if (user.status !== "ACTIVE") {
     throw new ApiError(403, "Your account is suspended");
+  }
+
+  // Password was right but two-factor is on: no access token yet, only a 5 minute challenge
+  if (user.twoFactorEnabled) {
+    return { twoFactorRequired: true as const, challengeToken: signChallenge(user.id, user.tokenVersion) };
   }
 
   return {

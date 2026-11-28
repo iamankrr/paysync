@@ -81,16 +81,22 @@ enum SplitType {
 }
 
 model User {
-  usedCards    UsedCard[]
-  id           String        @id @default(uuid())
-  name         String
-  email        String        @unique
-  phone        String?       @unique
-  passwordHash String
-  role         Role          @default(USER)
-  status       AccountStatus @default(ACTIVE)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  twoFactorEnabled     Boolean               @default(false)
+  twoFactorSecretEnc   String?
+  twoFactorLastStep    Int?
+  twoFactorFailed      Int                   @default(0)
+  twoFactorLockedUntil DateTime?
+  twoFactorBackupCodes TwoFactorBackupCode[]
+  usedCards            UsedCard[]
+  id                   String                @id @default(uuid())
+  name                 String
+  email                String                @unique
+  phone                String?               @unique
+  passwordHash         String
+  role                 Role                  @default(USER)
+  status               AccountStatus         @default(ACTIVE)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 
   wallet                  Wallet?
   initiatedTransactions   Transaction[]
@@ -612,4 +618,18 @@ model UsedCard {
   @@unique([userId, network, last4])
   @@index([userId, lastUsedAt])
   @@map("used_cards")
+}
+
+model TwoFactorBackupCode {
+  id        String    @id @default(uuid())
+  userId    String
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, codeHash])
+  @@index([userId])
+  @@map("two_factor_backup_codes")
 }

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import twoFactorRoutes from "./twofa.routes";
 import { authenticate, requireRole } from "../../middleware/auth";
 import { validate } from "../../middleware/validate";
 import {
@@ -24,6 +25,7 @@ const router = Router();
 
 router.post("/register", validate(registerSchema), register);
 router.post("/login", validate(loginSchema), login);
+router.use("/2fa", twoFactorRoutes);
 router.get("/me", authenticate, me);
 router.patch("/profile", authenticate, validate(updateProfileSchema), updateMyProfile);
 router.post("/change-password", authenticate, validate(changePasswordSchema), changeMyPassword);
