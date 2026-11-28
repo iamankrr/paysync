@@ -81,6 +81,8 @@ enum SplitType {
 }
 
 model User {
+  notifyMoney       Boolean   @default(true) @map("notify_money")
+  notifyRequests    Boolean   @default(true) @map("notify_requests")
   pinHash           String?   @map("pin_hash")
   pinFailedAttempts Int       @default(0) @map("pin_failed_attempts")
   pinLockedUntil    DateTime? @map("pin_locked_until")
@@ -503,6 +505,7 @@ enum NotificationType {
   PAYMENT_REQUEST_PAID
   PAYMENT_REQUEST_DECLINED
   PAYMENT_REQUEST_CANCELLED
+  SECURITY_ALERT
 }
 
 model Notification {

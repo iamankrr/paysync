@@ -27,6 +27,17 @@ export interface NotifyInput {
  */
 export async function notifyUser(input: NotifyInput): Promise<void> {
   try {
+    // User ki preference: band ki hui type ki notification save/push nahi hoti (SECURITY_ALERT hamesha jati hai)
+    if (input.type !== "SECURITY_ALERT") {
+      const prefs = await prisma.user.findUnique({
+        where: { id: input.userId },
+        select: { notifyMoney: true, notifyRequests: true },
+      });
+      if (prefs) {
+        if (input.type === "MONEY_RECEIVED" && !prefs.notifyMoney) return;
+        if (input.type.startsWith("PAYMENT_REQUEST_") && !prefs.notifyRequests) return;
+      }
+    }
     const n = await prisma.notification.create({ data: input, select: notificationSelect });
     emitToUser(input.userId, "notification:new", n);
   } catch (err) {

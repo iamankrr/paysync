@@ -7,6 +7,7 @@ import { Input } from "../../components/ui/Input";
 import { TwoFactorCard } from "../../components/account/TwoFactorCard";
 import { PinCard } from "../../components/account/PinCard";
 import { ActivityCard } from "../../components/account/ActivityCard";
+import { NotificationPrefsCard } from "../../components/account/NotificationPrefsCard";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
@@ -173,6 +174,7 @@ export default function Settings() {
       </form>
 
       <PinCard />
+      <NotificationPrefsCard />
       <ActivityCard />
       <TwoFactorCard />
 

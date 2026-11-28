@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { NextFunction, Request, Response } from "express";
 import { prisma } from "../../config/prisma";
+import { notifyUser } from "../notifications/notifications.service";
 
 interface Rule {
   method: string;
@@ -11,6 +12,17 @@ interface Rule {
 }
 
 const ok = (s: number) => s >= 200 && s < 300;
+
+// In events par user ko turant "security alert" notification milti hai (band nahi hoti)
+const SECURITY_ALERTS: Record<string, string> = {
+  PIN_SET: "Your payment PIN was set or changed.",
+  PIN_REMOVED: "Your payment PIN was removed.",
+  DAILY_LIMIT_CHANGED: "Your daily send limit was changed.",
+  TWO_FACTOR_ENABLED: "Two-factor authentication was turned on.",
+  TWO_FACTOR_DISABLED: "Two-factor authentication was turned off.",
+  BACKUP_CODES_REGENERATED: "Your backup codes were regenerated.",
+  PASSWORD_CHANGED: "Your password was changed.",
+};
 const MONEY = /\/(wallet\/send|payments\/send-order|banking\/withdraw|refunds|payment-requests\/[^/]+\/pay|pin\/verify)$/;
 
 const pick = (body: Record<string, unknown>, ...keys: string[]) => {
@@ -85,6 +97,17 @@ async function record(req: Request, res: Response): Promise<void> {
   }
   const txn = (dataOf(body).transaction as { id?: string } | undefined)?.id;
   if (txn) meta.transactionId = txn;
+
+  const alert = SECURITY_ALERTS[action];
+  if (alert && userId) {
+    void notifyUser({
+      userId,
+      type: "SECURITY_ALERT",
+      title: "Security alert",
+      body: `${alert} If this was not you, change your password now.`,
+      link: "/settings",
+    });
+  }
 
   await prisma.auditLog.create({
     data: {
