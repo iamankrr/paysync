@@ -1,41 +1,42 @@
+import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { DashboardLayout } from "./components/layout/DashboardLayout";
 import PublicLayout from "./components/layout/PublicLayout";
-import Home from "./pages/public/Home";
+const Home = lazy(() => import("./pages/public/Home"));
 import { userNavItems } from "./components/layout/navItems";
-import Login from "./pages/auth/Login";
-import Signup from "./pages/auth/Signup";
-import ComingSoon from "./pages/common/ComingSoon";
-import Analytics from "./pages/user/Analytics";
-import BudgetManager from "./pages/user/BudgetManager";
-import Dashboard from "./pages/user/Dashboard";
-import Expenses from "./pages/user/Expenses";
-import GroupDetail from "./pages/user/GroupDetail";
-import Groups from "./pages/user/Groups";
-import ReceiveMoney from "./pages/user/ReceiveMoney";
-import SendMoney from "./pages/user/SendMoney";
-import Transactions from "./pages/user/Transactions";
-import Wallet from "./pages/user/Wallet";
-import AiAssistant from "./pages/user/AiAssistant";
-import ScheduledPayments from "./pages/user/ScheduledPayments";
-import Subscriptions from "./pages/user/Subscriptions";
-import MerchantOnboarding from "./pages/merchant/MerchantOnboarding";
-import MerchantDashboard from "./pages/merchant/MerchantDashboard";
-import QrCodes from "./pages/merchant/QrCodes";
-import PaymentLinks from "./pages/merchant/PaymentLinks";
-import Settlements from "./pages/merchant/Settlements";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import UserManagement from "./pages/admin/UserManagement";
-import MerchantManagement from "./pages/admin/MerchantManagement";
-import TransactionMonitor from "./pages/admin/TransactionMonitor";
-import AuditLog from "./pages/admin/AuditLog";
+const Login = lazy(() => import("./pages/auth/Login"));
+const Signup = lazy(() => import("./pages/auth/Signup"));
+const ComingSoon = lazy(() => import("./pages/common/ComingSoon"));
+const Analytics = lazy(() => import("./pages/user/Analytics"));
+const BudgetManager = lazy(() => import("./pages/user/BudgetManager"));
+const Dashboard = lazy(() => import("./pages/user/Dashboard"));
+const Expenses = lazy(() => import("./pages/user/Expenses"));
+const GroupDetail = lazy(() => import("./pages/user/GroupDetail"));
+const Groups = lazy(() => import("./pages/user/Groups"));
+const ReceiveMoney = lazy(() => import("./pages/user/ReceiveMoney"));
+const SendMoney = lazy(() => import("./pages/user/SendMoney"));
+const Transactions = lazy(() => import("./pages/user/Transactions"));
+const Wallet = lazy(() => import("./pages/user/Wallet"));
+const AiAssistant = lazy(() => import("./pages/user/AiAssistant"));
+const ScheduledPayments = lazy(() => import("./pages/user/ScheduledPayments"));
+const Subscriptions = lazy(() => import("./pages/user/Subscriptions"));
+const MerchantOnboarding = lazy(() => import("./pages/merchant/MerchantOnboarding"));
+const MerchantDashboard = lazy(() => import("./pages/merchant/MerchantDashboard"));
+const QrCodes = lazy(() => import("./pages/merchant/QrCodes"));
+const PaymentLinks = lazy(() => import("./pages/merchant/PaymentLinks"));
+const Settlements = lazy(() => import("./pages/merchant/Settlements"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const UserManagement = lazy(() => import("./pages/admin/UserManagement"));
+const MerchantManagement = lazy(() => import("./pages/admin/MerchantManagement"));
+const TransactionMonitor = lazy(() => import("./pages/admin/TransactionMonitor"));
+const AuditLog = lazy(() => import("./pages/admin/AuditLog"));
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
-import PaymentRequests from "./pages/user/PaymentRequests";
-import Settings from "./pages/user/Settings";
-import Notifications from "./pages/user/Notifications";
-import ForgotPassword from "./pages/auth/ForgotPassword";
-import ResetPassword from "./pages/auth/ResetPassword";
-import InfoPage from "./pages/public/InfoPage";
+const PaymentRequests = lazy(() => import("./pages/user/PaymentRequests"));
+const Settings = lazy(() => import("./pages/user/Settings"));
+const Notifications = lazy(() => import("./pages/user/Notifications"));
+const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/auth/ResetPassword"));
+const InfoPage = lazy(() => import("./pages/public/InfoPage"));
 
 // Jin pages ka asli kaam ho chuka hai, unko ComingSoon se alag rakhte hain
 const implemented = new Set([
@@ -56,6 +57,7 @@ const implemented = new Set([
 
 function App() {
   return (
+    <Suspense fallback={<p>Loading...</p>}>
     <Routes>
       {/* Public Marketing Website */}
       <Route element={<PublicLayout />}>
@@ -111,6 +113,7 @@ function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }
 
