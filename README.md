@@ -4,6 +4,8 @@ AI-powered digital wallet and smart expense management platform: a PayPal / Goog
 
 > **Test mode only.** Payments run on Razorpay **test keys**. No real money moves anywhere in PaySync. Never put live (`rzp_live_`) keys in this project.
 
+**Live demo:** https://paysync-kappa.vercel.app (frontend on Vercel, API on Render, database on Neon). The free Render server sleeps, so the first request can take about 30 seconds.
+
 ## Screenshots
 
 | | |
@@ -25,7 +27,19 @@ AI-powered digital wallet and smart expense management platform: a PayPal / Goog
 
 **Expense management**
 - Expenses and categories, split bills with groups and settle-up, budgets with alerts, subscriptions tracker
-- Analytics dashboard (Recharts) and an AI assistant for spending questions
+- Analytics dashboard (Recharts) and an AI assistant for spending questions (rules compute the numbers, Google Gemini writes the reply, automatic fallback to rules if the LLM fails)
+
+**Security and control**
+- **Payment PIN:** 4-digit PIN stored as a bcrypt hash, required for sending, withdrawals, refunds, scheduled payments and paying requests. 5 wrong tries lock it for 15 minutes.
+- **Daily send limit:** default 50,000 rupees, adjustable by the user, enforced inside the transfer transaction
+- **Two-factor authentication** (TOTP authenticator app)
+- **Audit log:** logins, PIN / 2FA changes, money sent, withdrawals and refunds (no passwords or PINs stored). Users see their own activity, admins see all.
+- **Notification preferences** and always-on security alerts
+
+**Refunds, statements and automation**
+- Refund a received payment (full or partial, within 90 days)
+- Download a CSV statement for any date range
+- Scheduled and recurring payments (once, daily, weekly, monthly), run by a secret-protected cron endpoint with idempotency keys and auto-pause after repeated failures
 
 **Merchant and admin**
 - Merchant onboarding, QR codes, payment links, settlements
@@ -43,9 +57,11 @@ AI-powered digital wallet and smart expense management platform: a PayPal / Goog
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS v4, React Router, Axios, Recharts, Lucide, Framer Motion, jsPDF
 - **Backend:** Node.js, Express 5, TypeScript, Zod, Socket.IO
-- **Database:** PostgreSQL with Prisma ORM
+- **Database:** PostgreSQL (Neon) with Prisma ORM
 - **Auth and security:** JWT, bcryptjs, role based access, Helmet, rate limiting, request size limit
 - **Payments:** Razorpay (test mode)
+- **AI:** Google Gemini API with a rule-based engine for correctness
+- **Scheduling:** cron-job.org calling a protected endpoint every minute
 
 ## Getting started
 
@@ -81,6 +97,9 @@ npm run dev              # http://localhost:5173
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay **test** keys (`rzp_test_...`) |
 | `RAZORPAY_WEBHOOK_SECRET` | Any long random string, same value you enter in the Razorpay dashboard webhook |
 | `CARD_SECRET` | 32-byte hex for virtual card data, `openssl rand -hex 32` |
+| `CRON_SECRET` | Long random string that protects the scheduled-payments endpoint |
+| `GEMINI_API_KEY` | Optional: enables Gemini replies in the AI assistant (rules are used without it) |
+| `GEMINI_MODEL` | Optional: overrides the default Gemini model |
 
 Generate a JWT secret with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. `.env` files are git-ignored: never commit them.
 
@@ -111,9 +130,15 @@ bash scripts/test-payments.sh     # Razorpay order, signature check, credit exac
 bash scripts/test-webhook.sh      # webhook signature, replay and race safety
 bash scripts/test-pay-send.sh     # pay with card/UPI and send in one step
 bash scripts/test-security.sh     # headers, rate limits, body size limit
+bash scripts/test-pin.sh          # payment PIN, lockout, daily limit
+bash scripts/test-refunds.sh      # full and partial refunds
+bash scripts/test-audit.sh        # audit log
+bash scripts/test-notif-prefs.sh  # notification preferences
+bash scripts/test-schedules.sh    # scheduled payments and cron endpoint
+bash scripts/test-assistant.sh    # AI assistant
 ```
 
-There are 200+ API checks across the `scripts/test-*.sh` files (history, banking, cards, contacts, requests, notifications, account and more).
+There are 250+ API checks across the `scripts/test-*.sh` files (history, banking, cards, contacts, requests, notifications, account and more).
 
 ## Project structure
 
@@ -126,7 +151,7 @@ docs/      Screenshots
 
 ## Deployment notes
 
-Frontend on Vercel, backend and PostgreSQL on Render. Before going live set every variable above on the host, point the Razorpay webhook to the deployed URL, and keep test keys unless you have completed Razorpay's live-mode onboarding.
+Frontend on Vercel, backend on Render, PostgreSQL on Neon. Render runs database migrations on each deploy, and cron-job.org triggers `/api/internal/run-schedules` with the `CRON_SECRET`. Before going live set every variable above on the host, point the Razorpay webhook to the deployed URL, and keep test keys unless you have completed Razorpay's live-mode onboarding.
 
 ## License
 
