@@ -11,13 +11,14 @@ import { listSubscriptions } from "../subscriptions/subscription.service";
 import { listTransactions } from "../wallet/history.service";
 import { getWalletByUserId } from "../wallet/wallet.service";
 import { parseQuestion, type Intent, type Period } from "./assistant.intents";
+import { allowLlm, askGemini, geminiEnabled } from "./assistant.llm";
 
 export interface AssistantReply {
   answer: string;
   intent: Intent;
   period: Period;
   sources: string[];
-  generatedBy: "rules";
+  generatedBy: "rules" | "gemini";
 }
 
 type Say = (english: string, hinglish: string) => string;
@@ -480,7 +481,7 @@ function helpText(say: Say): string {
   );
 }
 
-export async function answerQuestion(userId: string, question: string): Promise<AssistantReply> {
+async function answerWithRules(userId: string, question: string): Promise<AssistantReply> {
   const parsed = parseQuestion(question);
   const say: Say = (english, hinglish) => (parsed.language === "hinglish" ? hinglish : english);
   const current = currentIstMonth();
@@ -529,4 +530,12 @@ export async function answerQuestion(userId: string, question: string): Promise<
     sources: SOURCES[parsed.intent],
     generatedBy: "rules",
   };
+}
+
+// Gemini key ho to AI jawab (rules ka sahi data base banta hai); warna ya koi dikkat ho to rule-based jawab
+export async function answerQuestion(userId: string, question: string): Promise<AssistantReply> {
+  const rules = await answerWithRules(userId, question);
+  if (!geminiEnabled() || !allowLlm(userId)) return rules;
+  const ai = await askGemini(userId, question, rules.intent === "HELP" ? null : rules.answer);
+  return ai ? { ...rules, answer: ai, generatedBy: "gemini" } : rules;
 }

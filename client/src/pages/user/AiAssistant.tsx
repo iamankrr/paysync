@@ -34,6 +34,7 @@ export default function AiAssistant() {
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [engine, setEngine] = useState<"rules" | "gemini">("rules");
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -51,6 +52,7 @@ export default function AiAssistant() {
     setLoading(true);
     try {
       const reply = await askAssistantRequest(question);
+      setEngine(reply.generatedBy === "gemini" ? "gemini" : "rules");
       setMessages((m) => [
         ...m,
         { id: generateId(), role: "assistant", text: reply.answer, sources: reply.sources },
@@ -76,11 +78,11 @@ export default function AiAssistant() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">AI Finance Assistant</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Answers come only from your own data. This is not financial advice.
+            Answers come only from your own data. When AI mode is on, a short summary of your data is sent to Google Gemini to write the reply. This is not financial advice.
           </p>
         </div>
         <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-          Rule-based assistant
+          {engine === "gemini" ? "AI assistant (Gemini)" : "Rule-based assistant"}
         </span>
       </div>
 
